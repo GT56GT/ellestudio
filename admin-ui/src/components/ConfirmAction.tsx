@@ -44,6 +44,9 @@ export function ConfirmAction<T>(p: ConfirmActionProps<T>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reasonId = useId();
+  // A ref, not state: two taps in the same tick (a MainButton, a fast double click) both read the
+  // state from before the first one set it.
+  const sending = useRef(false);
 
   // On the phone shell the sheet takes over Telegram's BackButton: it closes the sheet.
   const registerBack = useContext(RegisterBack);
@@ -62,7 +65,8 @@ export function ConfirmAction<T>(p: ConfirmActionProps<T>) {
   };
   closeRef.current = close;
   const submit = async () => {
-    if (stopped) return;
+    if (stopped || sending.current) return;
+    sending.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -72,6 +76,7 @@ export function ConfirmAction<T>(p: ConfirmActionProps<T>) {
     } catch (e) {
       haptic("error");
       setError(e instanceof ApiError ? e.message : "That didn't work. Try again.");
+      sending.current = false;
       setBusy(false);
     }
   };

@@ -14,7 +14,6 @@ const allowed = [/^src\/components\/ui\//, /^src\/styles\//, /^src\/features\/[^
 // Legacy: src/pages/ and the old src/components/*.tsx are removed in Task 14 of the redesign,
 // so they are exempt until then. (src/pages/ is outside `checked`; the old components are listed here.)
 const legacyComponents = new Set([
-  "src/components/ActionDialog.tsx",
   "src/components/useLoad.ts",
 ]);
 

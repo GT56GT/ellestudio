@@ -191,4 +191,27 @@ describe.each(["desktop", "mobile"] as const)("ConfirmAction on the %s shell", (
       await waitFor(() => expect(handle().getAttribute("aria-valuenow")).toBe("0"));
     });
   });
+
+  it("sends once when confirm fires twice before the dialog has re-rendered", async () => {
+    post.mockReturnValue(new Promise(() => {}));
+    setup();
+    type("Good reason");
+    const confirm = screen.getByRole("button", { name: "Give bonus" });
+    act(() => {
+      confirm.click();
+      confirm.click();
+    });
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets the admin try again after an error", async () => {
+    post.mockRejectedValueOnce(new ApiError(400, "Check the numbers.")).mockResolvedValueOnce({ ok: true });
+    const { onDone } = setup();
+    type("Good reason");
+    fireEvent.click(screen.getByRole("button", { name: "Give bonus" }));
+    await screen.findByText("Check the numbers.");
+    fireEvent.click(screen.getByRole("button", { name: "Give bonus" }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(post).toHaveBeenCalledTimes(2);
+  });
 });

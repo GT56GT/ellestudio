@@ -9,7 +9,6 @@ import { isKnownPath, navItem } from "@/app/nav";
 import { useShell } from "@/app/useShell";
 import { Page } from "@/components/Page";
 import { Failed, Loading } from "./components/States";
-import { Settings } from "./pages/Settings";
 import { Audit } from "./pages/Audit";
 import { Sessions } from "./pages/Sessions";
 import { NotFound } from "@/components/ui/not-found";
@@ -23,6 +22,7 @@ const UsersPage = lazy(() => import("@/features/users/UsersPage").then((m) => ({
 const UserPage = lazy(() => import("@/features/users/UserPage").then((m) => ({ default: m.UserPage })));
 const GroupsPage = lazy(() => import("@/features/groups/GroupsPage").then((m) => ({ default: m.GroupsPage })));
 const VoicesPage = lazy(() => import("@/features/voices/VoicesPage").then((m) => ({ default: m.VoicesPage })));
+const SettingsPage = lazy(() => import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const AnnouncementsPage = lazy(() => import("@/features/announcements/AnnouncementsPage").then((m) => ({ default: m.AnnouncementsPage })));
 
 // The page frame with its title shows at once while a screen's code arrives.
@@ -137,7 +137,9 @@ export function App() {
       <AnnouncementsPage />
     </Suspense>
   ) : section === "/settings" ? (
-    <Settings />
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <SettingsPage />
+    </Suspense>
   ) : section === "/audit" ? (
     <Audit />
   ) : section === "/sessions" ? (
@@ -147,8 +149,8 @@ export function App() {
   );
 
   // The old pages render inside the new shell until their redesigned screens land. Overview,
-  // Users, user detail, Groups, Voices and Announcements draw their own <Page>, so those sit outside it.
-  const ownsPage = userMatch || section === "/" || section === "/users" || section === "/groups" || section === "/voices" || section === "/broadcasts";
+  // Users, user detail, Groups, Voices, Announcements and Settings draw their own <Page>, so those sit outside it.
+  const ownsPage = userMatch || section === "/" || section === "/users" || section === "/groups" || section === "/voices" || section === "/broadcasts" || section === "/settings";
   return (
     <Shell adminName={adminName} onSignOut={doSignOut}>
       {ownsPage ? (
