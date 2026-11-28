@@ -179,10 +179,19 @@
   --radius-sm: 6px;
   --radius-lg: 12px;
   --radius-2xl: 20px;
-  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+
+/* The one overlay shadow. A runtime variable (not a theme value, which Tailwind inlines at
+   build time) so dark mode can switch it off: dark surfaces use borders only. */
+@utility shadow-overlay {
+  box-shadow: var(--overlay-shadow);
 }
 
 @layer base {
+  :root {
+    --overlay-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  }
+
   /* Phone: the hero figure is 34 px. */
   @media (max-width: 767px) {
     :root {
@@ -220,7 +229,7 @@
     --color-chart-4: var(--color-violet-500);
     --color-chart-5: var(--color-magenta-500);
     --color-chart-6: var(--color-cyan-500);
-    --shadow-overlay: none;
+    --overlay-shadow: none;
   }
 
   /* Dark, following the system unless the light override is set. */
@@ -253,7 +262,7 @@
       --color-chart-4: var(--color-violet-500);
       --color-chart-5: var(--color-magenta-500);
       --color-chart-6: var(--color-cyan-500);
-      --shadow-overlay: none;
+      --overlay-shadow: none;
     }
   }
 

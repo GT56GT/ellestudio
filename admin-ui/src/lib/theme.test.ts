@@ -55,6 +55,15 @@ describe("themeFromTelegram", () => {
     expect(vars["--tg-surface"]).toBe("#ffffff");
   });
 
+  it("swaps bg and secondary but still prefers section_bg_color for the surface", () => {
+    const vars = themeFromTelegram(
+      { bg_color: "#ffffff", secondary_bg_color: "#000000", section_bg_color: "#222222" },
+      "dark",
+    );
+    expect(vars["--tg-bg"]).toBe("#ffffff");
+    expect(vars["--tg-surface"]).toBe("#222222");
+  });
+
   it("keeps the colours when they already fit the scheme", () => {
     expect(themeFromTelegram({ bg_color: "#ffffff", secondary_bg_color: "#f0f0f0" }, "light")).toEqual({
       "--tg-bg": "#f0f0f0",
