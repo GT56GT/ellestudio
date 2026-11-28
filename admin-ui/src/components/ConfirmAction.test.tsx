@@ -170,7 +170,10 @@ describe.each(["desktop", "mobile"] as const)("ConfirmAction on the %s shell", (
       const { onDone } = setup({ danger: true });
       await screen.findByRole("dialog");
       const sr = screen.getByRole("button", { name: "Confirm" }) as HTMLButtonElement;
+      // Hidden until focused, then a visible button with a ring (WCAG 2.4.7).
       expect(sr.className).toContain("sr-only");
+      expect(sr.className).toContain("focus:not-sr-only");
+      expect(sr.className).toContain("focus:ring-2");
       expect(sr.disabled).toBe(true);
       type("spamming groups");
       expect(sr.disabled).toBe(false);

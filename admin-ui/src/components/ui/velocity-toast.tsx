@@ -47,6 +47,12 @@ export function VelocityToast({
     dismissRef.current = onDismiss;
   });
 
+  // A toast that unmounts under the pointer or focus never gets mouseleave/blur (a touch tap
+  // never sends mouseleave at all), so the pause must not outlive the toast.
+  React.useEffect(() => {
+    setPaused(false);
+  }, [open, toastKey]);
+
   React.useEffect(() => {
     if (!open || paused) return;
     const t = setTimeout(() => dismissRef.current?.(), duration);

@@ -173,7 +173,11 @@ export function DragToConfirm({
       <span id={hintId} className="sr-only">
         Drag to the end, or hold Enter to confirm.
       </span>
-      <button type="button" className="sr-only" disabled={disabled || confirmed} onClick={() => fire(false)}>
+      <button
+        type="button"
+        className="sr-only focus:not-sr-only focus:mt-2 focus:flex focus:h-11 focus:w-full focus:items-center focus:justify-center focus:rounded-sm focus:border focus:border-input focus:bg-surface focus:text-sm focus:font-label focus:text-fg focus:outline-none focus:ring-2 focus:ring-brand"
+        disabled={disabled || confirmed} onClick={() => fire(false)}
+      >
         {srLabel}
       </button>
     </div>

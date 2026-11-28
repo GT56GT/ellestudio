@@ -77,4 +77,19 @@ describe("useToast", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dismiss notification" }));
     await waitFor(() => expect(screen.queryByText("Saved")).toBeNull());
   });
+
+  it("a dismissed toast, even one a finger left 'hovered', does not freeze the next one", async () => {
+    vi.useFakeTimers();
+    setup();
+    fireEvent.click(screen.getByText("ok"));
+    // A tap sends mouseenter and never mouseleave; then Dismiss unmounts the toast.
+    fireEvent.mouseEnter(screen.getByText("Bonus given"));
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss notification" }));
+    await pass(100);
+    expect(screen.queryByText("Bonus given")).toBeNull();
+    fireEvent.click(screen.getByText("info"));
+    expect(screen.getByText("Saved")).toBeTruthy();
+    await pass(4100);
+    expect(screen.queryByText("Saved")).toBeNull();
+  });
 });
