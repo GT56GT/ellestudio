@@ -11,7 +11,7 @@ import { SplitButton, type SplitButtonOption } from "@/components/ui/split-butto
 import { cn } from "@/lib/cn";
 import { ago, dateTime, n, shortDay } from "@/lib/format";
 import type { UserDetail } from "@/lib/types";
-import { useMe, useUser } from "./useUsers";
+import { useUser } from "./useUsers";
 
 // The charts are only needed once the page has data, so they load after the first paint.
 const AreaChart = lazy(() => import("@/components/ui/interactive-area-chart").then((m) => ({ default: m.InteractiveAreaChart })));
@@ -211,12 +211,12 @@ function Loading() {
   );
 }
 
-export function UserPage({ id }: { id: string }) {
+// adminIds is the signed-in session's `me.admin_ids` from App, so a failed fetch can never un-hide Ban.
+export function UserPage({ id, adminIds }: { id: string; adminIds: number[] }) {
   const phone = useShell() === "mobile";
   const notify = useToast();
   const client = useQueryClient();
   const user = useUser(id);
-  const me = useMe();
   const [dialog, setDialog] = useState<Dialog>(null);
   const u = user.data;
 
@@ -227,8 +227,8 @@ export function UserPage({ id }: { id: string }) {
     notify(message, "success");
   };
 
-  // Admins can't be banned. Until /api/me says who they are, the answer is no.
-  const canBan = !!u && !u.banned && me.isSuccess && !(me.data.admin_ids ?? []).includes(Number(id));
+  // Admins can't be banned.
+  const canBan = !!u && !u.banned && !adminIds.includes(Number(id));
   const options: SplitButtonOption[] = u
     ? [
         { value: "reset", label: "Reset today's allowance", disabled: !u.today_chars && !u.today_secs, onSelect: () => setDialog("reset") },
@@ -244,7 +244,7 @@ export function UserPage({ id }: { id: string }) {
 
   return (
     <Page title={`User ${id}`} lede={lede} back={{ label: "Users", to: "/users" }}>
-      {user.isError ? (
+      {user.isError && !u ? (
         <div className="col-span-12">
           <Failed message={user.error.message} retry={() => void user.refetch()} />
         </div>
@@ -252,7 +252,12 @@ export function UserPage({ id }: { id: string }) {
         <Loading />
       ) : (
         <>
-          {u.banned && u.ban && (
+          {user.isError && (
+            <div className="col-span-12">
+              <Failed message={user.error.message} retry={() => void user.refetch()} />
+            </div>
+          )}
+          {u.banned && (
             <div
               role="status"
               aria-label="Ban"
@@ -260,8 +265,8 @@ export function UserPage({ id }: { id: string }) {
             >
               <p className="min-w-0 flex-1">
                 <Ban aria-hidden className="mr-2 inline size-4 align-text-bottom" />
-                <b>Banned</b> {u.ban.until ? `until ${dateTime(u.ban.until)}` : "until an admin lifts it"}.{" "}
-                {u.ban.reason && <span>Reason: {u.ban.reason}</span>}
+                <b>Banned</b> {u.ban?.until ? `until ${dateTime(u.ban.until)}` : "until an admin lifts it"}.{" "}
+                {u.ban?.reason && <span>Reason: {u.ban.reason}</span>}
               </p>
               <button
                 type="button"
@@ -279,6 +284,8 @@ export function UserPage({ id }: { id: string }) {
             </Card>
             <Card title="Facts" className={span("lg:col-span-8 lg:col-start-1 lg:row-start-1")}>
               <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+                <Fact label="Last active" value={ago(u.updated_at)} />
+                <Fact label="Private chat" value={u.joined ? (u.joined_at ? `Since ${shortDay(u.joined_at.slice(0, 10))}` : "Joined") : "Groups only"} />
                 <Fact label="Read today" value={`${n(u.today_chars)} characters`} />
                 <Fact label="Transcribed today" value={`${Math.round(u.today_secs / 60)} min`} />
                 <Fact label="Readings, all time" value={n(u.readings)} />

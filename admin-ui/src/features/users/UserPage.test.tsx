@@ -2,10 +2,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Me, UserDetail } from "@/lib/types";
+import type { UserDetail } from "@/lib/types";
 
 let shell: "desktop" | "mobile" = "desktop";
 vi.mock("@/app/useShell", () => ({ useShell: () => shell }));
+
+let inTelegram = false;
+vi.mock("@/lib/telegram", async () => ({ ...(await vi.importActual<typeof import("@/lib/telegram")>("@/lib/telegram")), isTelegram: () => inTelegram }));
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock("@/lib/api", async () => ({ ...(await vi.importActual<typeof import("@/lib/api")>("@/lib/api")), get: api.get, post: api.post }));
@@ -44,11 +47,11 @@ function detail(extra: Partial<UserDetail> = {}): UserDetail {
   };
 }
 
-const me = (admin_ids: number[] = [1]): Me => ({ admin: { id: 1, name: "Root" }, admin_ids, expires_at: "2027-01-01T00:00:00Z" });
+// The signed-in session's admin IDs, as App hands them to the page from /api/me.
+let adminIds: number[] = [1];
 
-function serve(d: UserDetail = detail(), m: Me = me()) {
+function serve(d: UserDetail = detail()) {
   api.get.mockImplementation(async (path: string) => {
-    if (path === "/api/me") return m;
     if (path === `/api/users/${d.id}`) return d;
     throw new ApiError(404, "No such user.");
   });
@@ -59,7 +62,7 @@ function show(id = "42") {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <UserPage id={id} />
+      <UserPage id={id} adminIds={adminIds} />
     </QueryClientProvider>,
   );
 }
@@ -76,6 +79,8 @@ beforeEach(() => {
   api.post.mockReset();
   toast.mockReset();
   shell = "desktop";
+  inTelegram = false;
+  adminIds = [1];
 });
 afterEach(cleanup);
 
@@ -150,14 +155,15 @@ describe("UserPage", () => {
 
   it("shows Ban for ordinary users and hides it for IDs in /api/me's admin list", async () => {
     const user = userEvent.setup();
-    serve(detail({ id: 42 }), me([1, 99]));
+    adminIds = [1, 99];
+    serve(detail({ id: 42 }));
     show();
     await openMore(user);
     expect(screen.getByRole("menuitem", { name: /Ban/ })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Reset today's allowance" })).toBeTruthy();
     cleanup();
 
-    serve(detail({ id: 99 }), me([1, 99]));
+    serve(detail({ id: 99 }));
     show("99");
     await loaded();
     await openMore(user);
@@ -241,8 +247,7 @@ describe("UserPage", () => {
   });
 
   it("shows the API's message when the user can't be loaded", async () => {
-    api.get.mockImplementation(async (path: string) => {
-      if (path === "/api/me") return me();
+    api.get.mockImplementation(async () => {
       throw new ApiError(404, "No such user.");
     });
     show();
@@ -262,5 +267,51 @@ describe("UserPage", () => {
     expect(value.className).toMatch(/break-|truncate/);
     expect(screen.getByRole("status", { name: "Ban" }).className).toContain("break-words");
     expect(document.querySelector('[class*="overflow-x"]')).toBeNull();
+  });
+
+  it("in Telegram, where the lede is hidden, still shows last active and when they joined", async () => {
+    inTelegram = true;
+    serve();
+    show();
+    await loaded();
+    expect(screen.queryByText(/Uses the private chat since/)).toBeNull();
+    const fact = (k: string) => screen.getByText(k).closest("div")!.textContent;
+    expect(fact("Last active")).toContain("1 h ago");
+    expect(fact("Private chat")).toMatch(/Since (1 Oct|Oct 1)/);
+    cleanup();
+    serve(detail({ joined: false }));
+    show();
+    await loaded();
+    expect(screen.getByText("Private chat").closest("div")!.textContent).toContain("Groups only");
+  });
+
+  it("keeps the page and its actions when a refresh fails, with the error shown inline", async () => {
+    serve();
+    show();
+    await loaded();
+    api.get.mockRejectedValue(new ApiError(500, "The database is busy."));
+    await client.invalidateQueries({ queryKey: ["user", "42"] });
+    expect(await screen.findByText("The database is busy.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Give bonus characters" })).toBeTruthy();
+    expect(screen.getByText("Read today")).toBeTruthy();
+  });
+
+  it("decides on Ban from the session's admin IDs alone: no /api/me fetch, and an empty list shows Ban", async () => {
+    const user = userEvent.setup();
+    adminIds = [];
+    serve();
+    show();
+    await openMore(user);
+    expect(screen.getByRole("menuitem", { name: "Ban" })).toBeTruthy();
+    expect(api.get.mock.calls.some(([p]) => p === "/api/me")).toBe(false);
+  });
+
+  it("offers Lift ban for a banned user with no ban details", async () => {
+    serve(detail({ banned: true, ban: undefined }));
+    show();
+    await loaded();
+    const banner = screen.getByRole("status", { name: "Ban" });
+    expect(banner.textContent).toContain("until an admin lifts it");
+    expect(within(banner).getByRole("button", { name: "Lift ban" })).toBeTruthy();
   });
 });

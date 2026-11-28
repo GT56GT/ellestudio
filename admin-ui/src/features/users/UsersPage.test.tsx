@@ -43,8 +43,9 @@ function serve(page: Partial<Page> = {}) {
   api.get.mockImplementation(async () => ({ users, total: users.length, page: 1, page_size: 50, ...page }));
 }
 
+let client: QueryClient;
 function show() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <UsersPage />
@@ -182,5 +183,15 @@ describe("UsersPage", () => {
     serve();
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("table")).toBeTruthy();
+  });
+
+  it("keeps the list when a refresh fails, with the error shown above it", async () => {
+    serve();
+    show();
+    await screen.findByRole("table");
+    api.get.mockRejectedValue(new ApiError(500, "The database is busy."));
+    await client.invalidateQueries({ queryKey: ["users"] });
+    expect(await screen.findByText("The database is busy.")).toBeTruthy();
+    expect(screen.getByRole("table")).toBeTruthy();
   });
 });

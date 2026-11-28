@@ -140,13 +140,19 @@ export function UsersPage() {
       </div>
 
       <div className={cn("col-span-12 min-w-0", query.isPlaceholderData && "opacity-60 transition-opacity duration-200 motion-reduce:transition-none")}>
-        {query.isError ? (
+        {query.isError && !data ? (
           <Failed message={query.error.message} retry={() => void query.refetch()} />
         ) : !data ? (
           <Loading phone={phone} />
         ) : data.users.length === 0 ? (
           <Empty title={empty} />
         ) : (
+          <>
+            {query.isError && (
+              <div className="mb-3">
+                <Failed message={query.error.message} retry={() => void query.refetch()} />
+              </div>
+            )}
           <DataTable
             label="People"
             rows={data.users}
@@ -156,6 +162,7 @@ export function UsersPage() {
             badges={(u) => <Badges u={u} />}
             onRowClick={(u) => go(`/users/${u.id}`)}
           />
+          </>
         )}
       </div>
 

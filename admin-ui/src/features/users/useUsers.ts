@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { get } from "@/lib/api";
-import type { Me, UserDetail, UserRow } from "@/lib/types";
+import type { UserDetail, UserRow } from "@/lib/types";
 
 export interface UsersPageData {
   users: UserRow[];
@@ -32,14 +32,5 @@ export function useUser(id: string) {
   return useQuery({
     queryKey: ["user", id],
     queryFn: () => get<UserDetail>(`/api/users/${encodeURIComponent(id)}`),
-  });
-}
-
-// The signed-in admin and the other admins' IDs. Admins can't be banned, so the page needs the list.
-export function useMe() {
-  return useQuery({
-    queryKey: ["me"],
-    queryFn: () => get<Me>("/api/me"),
-    staleTime: 5 * 60_000,
   });
 }

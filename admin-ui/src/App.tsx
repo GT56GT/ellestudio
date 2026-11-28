@@ -118,7 +118,7 @@ export function App() {
   const page = navItem(route.path);
   const body = userMatch ? (
     <Suspense fallback={<Pending title={`User ${userMatch[1]}`} back={{ label: "Users", to: "/users" }} />}>
-      <UserPage id={userMatch[1]} />
+      <UserPage id={userMatch[1]} adminIds={auth.me.admin_ids ?? []} />
     </Suspense>
   ) : section === "/users" ? (
     <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
