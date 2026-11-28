@@ -17,7 +17,6 @@ const legacyComponents = new Set([
   "src/components/ActionDialog.tsx",
   "src/components/Icons.tsx",
   "src/components/Meter.tsx",
-  "src/components/States.tsx",
   "src/components/Tally.tsx",
   "src/components/Wave.tsx",
   "src/components/useLoad.ts",
