@@ -30,3 +30,8 @@ export function navItem(path: string): NavItem {
   const section = activeSection(path);
   return NAV.find((n) => n.path === section) ?? NAV[0];
 }
+
+// isKnownPath is false for routes the panel has no page for; those render the not-found page.
+export function isKnownPath(path: string): boolean {
+  return NAV.some((n) => n.path === path) || /^\/users\/-?\d+$/.test(path);
+}

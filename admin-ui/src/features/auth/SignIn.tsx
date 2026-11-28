@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
-import { Logo } from "../components/Icons";
+import { AudioLines } from "lucide-react";
+import { Login } from "@/components/ui/login";
+import { AuthFrame } from "./AuthFrame";
 
 const errors: Record<string, string> = {
   "not-admin": "That Telegram account isn't a studio admin. Sign in with an account listed in ADMIN_USER_IDS.",
@@ -29,21 +31,20 @@ export function SignIn({ botUsername, error }: { botUsername: string; error: str
   }, [botUsername]);
 
   return (
-    <main className="signin">
-      <div className="panel signin-card">
-        <Logo />
-        <h1>Ellie Studio admin</h1>
-        <p>Sign in with the Telegram account you use to run Ellie.</p>
-        {error && (
-          <div className="notice" data-tone="hot" role="alert">
-            {errors[error] ?? errors.failed}
-          </div>
-        )}
-        <div className="widget-slot" ref={slot} />
-        <p className="muted" style={{ marginTop: 20, fontSize: 13 }}>
-          On your phone, open Ellie in Telegram, send /admin and tap Open admin panel. You're signed in without this step.
-        </p>
-      </div>
-    </main>
+    <AuthFrame>
+      <Login
+        logo={
+          <span className="grid size-10 place-items-center rounded-lg bg-action text-on-action">
+            <AudioLines aria-hidden className="size-5" />
+          </span>
+        }
+        title="Ellie Studio admin"
+        description="Sign in with the Telegram account you use to run Ellie."
+        error={error ? (errors[error] ?? errors.failed) : null}
+        footer="On your phone, open Ellie in Telegram, send /admin and tap Open admin panel. You're signed in without this step."
+      >
+        <div ref={slot} className="min-h-12" />
+      </Login>
+    </AuthFrame>
   );
 }

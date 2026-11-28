@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiError, get, signInWithTelegramApp, signOut, whenSignedOut } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { go, useRoute } from "@/app/router";
-import { launchData, loadTelegram } from "@/lib/telegram";
+import { isTelegram, launchData, loadTelegram } from "@/lib/telegram";
 import { DesktopShell } from "@/app/DesktopShell";
 import { MobileShell } from "@/app/MobileShell";
-import { navItem } from "@/app/nav";
+import { isKnownPath, navItem } from "@/app/nav";
 import { useShell } from "@/app/useShell";
 import { Page } from "@/components/Page";
 import { Failed, Loading } from "./components/States";
@@ -18,7 +18,19 @@ import { Settings } from "./pages/Settings";
 import { Broadcasts } from "./pages/Broadcasts";
 import { Audit } from "./pages/Audit";
 import { Sessions } from "./pages/Sessions";
-import { SignIn } from "./pages/SignIn";
+import { NotFound } from "@/components/ui/not-found";
+import { AuthFrame, SigningIn } from "@/features/auth/AuthFrame";
+import { SignIn } from "@/features/auth/SignIn";
+
+// Telegram's script reads its version and theme from the hash, so the hash is cleared only after
+// it loads. A script that never loads must not stall sign-in, so the wait is capped.
+const TELEGRAM_WAIT_MS = 4000;
+
+function loadTelegramWithin(ms: number): Promise<unknown> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), ms)));
+  return Promise.race([loadTelegram(), timeout]).finally(() => clearTimeout(timer));
+}
 
 type Auth = { state: "checking" } | { state: "out"; error: string | null } | { state: "in"; me: Me } | { state: "broken"; message: string };
 
@@ -37,9 +49,7 @@ export function App() {
       try {
         const launch = launchData();
         if (launch) {
-          // Telegram's script reads its version and theme from the hash, so
-          // let it initialise before the hash is cleared.
-          await loadTelegram();
+          await loadTelegramWithin(TELEGRAM_WAIT_MS);
           window.history.replaceState(null, "", `${window.location.pathname}#/`);
           await signInWithTelegramApp(launch);
         }
@@ -62,20 +72,34 @@ export function App() {
     };
   }, [signedOut]);
 
-  if (auth.state === "checking") return <div className="signin"><Loading /></div>;
-  if (auth.state === "broken") return <div className="signin"><Failed message={auth.message} retry={() => window.location.reload()} /></div>;
+  if (auth.state === "checking") return <AuthFrame>{isTelegram() ? <SigningIn /> : <Loading />}</AuthFrame>;
+  if (auth.state === "broken") return <AuthFrame><Failed message={auth.message} retry={() => window.location.reload()} /></AuthFrame>;
   if (auth.state === "out") return <SignIn botUsername={botUsername} error={route.params.get("error") ?? auth.error} />;
 
-  const userMatch = route.path.match(/^\/users\/(-?\d+)$/);
-  const section = navItem(route.path).path;
+  const Shell = shell === "mobile" ? MobileShell : DesktopShell;
+  const adminName = auth.me.admin.name || `Admin ${auth.me.admin.id}`;
 
   const doSignOut = async () => {
     await signOut().catch(() => {});
     signedOut();
   };
 
-  const Shell = shell === "mobile" ? MobileShell : DesktopShell;
-  const adminName = auth.me.admin.name || `Admin ${auth.me.admin.id}`;
+  // An unknown route gets the not-found page in place of a screen.
+  if (!isKnownPath(route.path)) {
+    return (
+      <Shell adminName={adminName} onSignOut={doSignOut}>
+        <NotFound
+          description={`Nothing lives at ${route.path}.`}
+          actionLabel="Back to Overview"
+          onAction={() => go("/")}
+        />
+      </Shell>
+    );
+  }
+
+  const userMatch = route.path.match(/^\/users\/(-?\d+)$/);
+  const section = navItem(route.path).path;
+
   const body = userMatch ? (
     <UserDetail id={userMatch[1]} adminIds={auth.me.admin_ids ?? []} />
   ) : section === "/users" ? (
