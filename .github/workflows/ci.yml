@@ -70,6 +70,8 @@ jobs:
         working-directory: admin-ui
         run: |
           npm ci
+          npm run lint:tokens
+          npm test
           npm run build
 
       - uses: actions/setup-go@v5

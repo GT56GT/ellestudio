@@ -1,0 +1,5 @@
+/* Task 1: theme + utilities only. Preflight (tailwindcss/preflight) is left out so the
+   legacy src/styles.css pages keep their look; Task 2 owns the real stylesheet and adds it. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
