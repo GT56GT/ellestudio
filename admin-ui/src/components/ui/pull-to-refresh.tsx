@@ -20,6 +20,7 @@ export interface PullToRefreshProps {
 }
 
 const RESISTANCE = 0.45;
+const INDICATOR_H = 40; // the indicator is h-10
 const HOLD = 48; // where the content rests while refreshing
 
 const LABEL: Record<PullStatus, string> = {
@@ -33,7 +34,7 @@ const LABEL: Record<PullStatus, string> = {
 /**
  * Pull the page down from the top to refresh it. Only starts when the page is scrolled to the
  * top, ignores sideways drags and buttons, and always offers a plain Refresh button for
- * keyboards and screen readers. With reduced motion the content stays still; the label shows.
+ * keyboards and screen readers. With reduced motion the content stays still and the indicator is a row at the top.
  */
 export function PullToRefresh({ onRefresh, threshold = 68, maxPull = 110, disabled = false, children, className }: PullToRefreshProps) {
   const reduce = useReducedMotion();
@@ -45,6 +46,7 @@ export function PullToRefresh({ onRefresh, threshold = 68, maxPull = 110, disabl
   const raw = useMotionValue(0);
   const spring = useSpring(raw, { stiffness: 380, damping: 28, mass: 0.65 });
   const indicatorOpacity = useTransform(raw, [0, threshold * 0.3, threshold], [0, 0.75, 1]);
+  const indicatorY = useTransform(spring, (v) => v - INDICATOR_H);
 
   const set = React.useCallback((s: PullStatus) => {
     statusRef.current = s;
@@ -145,32 +147,41 @@ export function PullToRefresh({ onRefresh, threshold = 68, maxPull = 110, disabl
   }, [begin, drag, end]);
 
   const showing = status !== "idle";
+  const indicator = (
+    <div className={cn("flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm text-fg shadow-overlay transition-opacity duration-200", !showing && "opacity-0")}>
+      <AnimatePresence mode="wait" initial={false}>
+        {status === "refreshing" ? (
+          <motion.span key="refreshing" animate={reduce ? undefined : { rotate: 360 }} transition={{ duration: 0.75, repeat: Infinity, ease: "linear" }} className="grid size-4 place-items-center">
+            <RefreshCw className="size-4" />
+          </motion.span>
+        ) : status === "complete" ? (
+          <motion.span key="complete" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.12 }} className="grid size-4 place-items-center text-success">
+            <Check className="size-4" />
+          </motion.span>
+        ) : (
+          <motion.span key="arrow" animate={{ rotate: status === "ready" ? 180 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="grid size-4 place-items-center text-muted">
+            <ArrowDown className="size-4" />
+          </motion.span>
+        )}
+      </AnimatePresence>
+      {LABEL[status]}
+    </div>
+  );
   return (
     <div ref={root} aria-busy={status === "refreshing"} className={cn("relative isolate", className)}>
-      <motion.div
-        aria-hidden
-        style={{ opacity: reduce || status === "refreshing" || status === "complete" ? 1 : indicatorOpacity }}
-        className="pointer-events-none absolute inset-x-0 -top-11 z-20 flex h-10 items-center justify-center"
-      >
-        <div className={cn("flex items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm text-fg shadow-overlay transition-opacity duration-200", !showing && "opacity-0")}>
-          <AnimatePresence mode="wait" initial={false}>
-            {status === "refreshing" ? (
-              <motion.span key="refreshing" animate={reduce ? undefined : { rotate: 360 }} transition={{ duration: 0.75, repeat: Infinity, ease: "linear" }} className="grid size-4 place-items-center">
-                <RefreshCw className="size-4" />
-              </motion.span>
-            ) : status === "complete" ? (
-              <motion.span key="complete" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.12 }} className="grid size-4 place-items-center text-success">
-                <Check className="size-4" />
-              </motion.span>
-            ) : (
-              <motion.span key="arrow" animate={{ rotate: status === "ready" ? 180 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="grid size-4 place-items-center text-muted">
-                <ArrowDown className="size-4" />
-              </motion.span>
-            )}
-          </AnimatePresence>
-          {LABEL[status]}
-        </div>
-      </motion.div>
+      {reduce ? (
+        // The content stays still, so the indicator is a row at the top that opens room for itself.
+        showing && (
+          <div data-indicator className="flex justify-center pb-3">
+            {indicator}
+          </div>
+        )
+      ) : (
+        // It rides in the gap the pull opens: its bottom edge follows the content's top edge.
+        <motion.div data-indicator aria-hidden style={{ y: indicatorY, opacity: status === "refreshing" || status === "complete" ? 1 : indicatorOpacity }} className="pointer-events-none absolute inset-x-0 top-0 z-0 flex justify-center">
+          {indicator}
+        </motion.div>
+      )}
 
       <motion.div style={{ y: reduce ? 0 : spring }} className="relative z-10">
         {children}
