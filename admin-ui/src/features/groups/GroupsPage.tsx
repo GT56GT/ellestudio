@@ -99,7 +99,10 @@ export function GroupsPage() {
       title: (g) => (g.added_by ? String(g.added_by) : undefined),
       cell: (g) =>
         g.added_by ? (
-          <a href={`#/users/${g.added_by}`} className="text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand">
+          <a
+            href={`#/users/${g.added_by}`}
+            className={cn("text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand", phone ? "inline-flex min-h-11 items-center" : "inline-flex min-h-6 items-center")}
+          >
             {g.added_by}
           </a>
         ) : (

@@ -33,7 +33,7 @@ const field = "block w-full rounded-sm border border-input bg-surface px-3 text-
 function Notify({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex min-h-11 items-center gap-3 text-base text-fg">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 accent-brand" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 accent-brand outline-none focus-visible:ring-2 focus-visible:ring-brand" />
       Tell them in Telegram
     </label>
   );
@@ -113,7 +113,7 @@ function BanDialog({ u, onClose, onDone }: DialogProps) {
         <legend className="mb-1 text-sm font-label">How long</legend>
         {banLengths.map((b) => (
           <label key={b.days} className="flex min-h-11 items-center gap-3 text-base text-fg">
-            <input type="radio" name="days" checked={days === b.days} onChange={() => setDays(b.days)} className="size-5 accent-brand" />
+            <input type="radio" name="days" checked={days === b.days} onChange={() => setDays(b.days)} className="size-5 accent-brand outline-none focus-visible:ring-2 focus-visible:ring-brand" />
             {b.label}
           </label>
         ))}
@@ -155,12 +155,16 @@ function Card({ title, className, children }: { title?: string; className?: stri
 
 // Long names and big numbers wrap inside their cell and keep their full text in a tooltip.
 function Fact({ label, value, href }: { label: string; value: string; href?: string }) {
+  const phone = useShell() === "mobile";
   return (
     <div className="flex min-w-0 flex-col-reverse justify-end">
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="min-w-0 break-words text-base font-label text-fg" title={value}>
         {href ? (
-          <a href={href} className="text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand">
+          <a
+            href={href}
+            className={cn("text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand", phone ? "inline-flex min-h-11 min-w-11 items-center" : "inline-flex min-h-6 min-w-6 items-center")}
+          >
             {value}
           </a>
         ) : (

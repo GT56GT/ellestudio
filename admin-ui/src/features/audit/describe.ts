@@ -1,3 +1,4 @@
+import { n, people } from "@/lib/format";
 import type { AuditEntry } from "@/lib/types";
 
 const methods: Record<string, string> = { login_widget: "in a browser", mini_app: "in Telegram" };
@@ -45,9 +46,9 @@ export function describe(e: AuditEntry): string {
     case "session_revoked":
       return `Admin ${e.admin_id} signed out a device`;
     case "sessions_revoked":
-      return `Admin ${e.admin_id} signed out ${d.count ?? "all"} other devices`;
+      return `Admin ${e.admin_id} signed out ${d.count === 1 ? "1 other device" : `${d.count ?? "all"} other devices`}`;
     case "bonus_given":
-      return `Admin ${e.admin_id} gave ${target(e)} ${d.amount} bonus characters`;
+      return `Admin ${e.admin_id} gave ${target(e)} ${typeof d.amount === "number" ? n(d.amount) : d.amount} bonus characters`;
     case "allowance_reset":
       return `Admin ${e.admin_id} reset ${target(e)}'s allowance for today`;
     case "user_banned":
@@ -67,7 +68,7 @@ export function describe(e: AuditEntry): string {
     case "voice_resumed":
       return `Admin ${e.admin_id} resumed voice work`;
     case "broadcast_queued":
-      return `Admin ${e.admin_id} sent an announcement to ${d.recipients ?? "everyone"} people`;
+      return `Admin ${e.admin_id} sent an announcement to ${typeof d.recipients === "number" ? people(d.recipients) : "everyone"}`;
     case "broadcast_cancelled":
       return `Admin ${e.admin_id} cancelled an announcement`;
     case "delete_requested":

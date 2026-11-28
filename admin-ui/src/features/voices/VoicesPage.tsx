@@ -116,7 +116,7 @@ export function VoicesPage() {
           title={String(v.owner_id)}
           className={cn(
             "text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand",
-            phone && "inline-flex min-h-11 items-center",
+            phone ? "inline-flex min-h-11 items-center" : "inline-flex min-h-6 items-center",
           )}
         >
           {v.owner_id}

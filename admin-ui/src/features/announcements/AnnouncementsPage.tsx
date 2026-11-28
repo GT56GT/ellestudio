@@ -10,7 +10,7 @@ import { useToast } from "@/components/Toast";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
-import { ago, dateTime, n } from "@/lib/format";
+import { ago, dateTime, n, people } from "@/lib/format";
 import type { BroadcastRow } from "@/lib/types";
 import { Composer } from "./Composer";
 import { ANNOUNCEMENTS_KEY, isOpen, useAnnouncements } from "./useAnnouncements";
@@ -149,7 +149,7 @@ export function AnnouncementsPage() {
             onDismissed={refresh}
             onSent={(recipients) => {
               refresh();
-              notify(`Sending to ${n(recipients)} people. Progress shows below.`, "success");
+              notify(`Sending to ${people(recipients)}. Progress shows below.`, "success");
             }}
           />
           <section aria-labelledby="sent-title" className="col-span-12 min-w-0 space-y-3">
@@ -175,7 +175,7 @@ export function AnnouncementsPage() {
       {cancelling && (
         <ConfirmAction
           title="Cancel announcement"
-          summary={`Ellie stops within a few seconds. ${n(cancelling.sent)} people already got it.`}
+          summary={`Ellie stops within a few seconds. ${people(cancelling.sent)} already got it.`}
           confirmLabel="Stop sending"
           danger
           path={`/api/broadcasts/${cancelling.id}/cancel`}

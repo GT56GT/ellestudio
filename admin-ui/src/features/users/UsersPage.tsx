@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SlidePagination } from "@/components/ui/slide-pagination";
 import { SpringSelect } from "@/components/ui/spring-select";
 import { cn } from "@/lib/cn";
-import { ago, n } from "@/lib/format";
+import { ago, n, people } from "@/lib/format";
 import type { UserRow } from "@/lib/types";
 import { useUsers } from "./useUsers";
 
@@ -85,7 +85,7 @@ export function UsersPage() {
           onClick={(e) => e.stopPropagation()}
           className={cn(
             "break-all text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand",
-            phone && "after:absolute after:inset-0 after:rounded-lg focus-visible:ring-0 focus-visible:after:ring-2 focus-visible:after:ring-brand",
+            phone ? "after:absolute after:inset-0 after:rounded-lg focus-visible:ring-0 focus-visible:after:ring-2 focus-visible:after:ring-brand" : "inline-flex min-h-6 items-center",
           )}
         >
           {u.id}
@@ -170,7 +170,7 @@ export function UsersPage() {
         <div className="col-span-12 flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-sm text-muted">
             <Users aria-hidden className="size-4" />
-            <span>{`${n(data.total)} ${data.total === 1 ? "person" : "people"}`}</span>
+            <span>{people(data.total)}</span>
           </p>
           {pages > 1 && <SlidePagination page={pageNo} pageCount={pages} siblings={phone ? 0 : 1} onChange={(p) => show({ page: p })} />}
         </div>

@@ -41,7 +41,7 @@ export function Stepper({ steps, current, onStepChange, label = "Progress", clas
           <>
             <span
               className={cn(
-                "relative grid size-7 shrink-0 place-items-center rounded-full border text-xs font-label tabular-nums transition-colors duration-200 motion-reduce:transition-none",
+                "relative grid size-8 shrink-0 place-items-center rounded-full border text-xs font-label tabular-nums transition-colors duration-200 motion-reduce:transition-none",
                 state === "complete" && "border-transparent bg-action text-on-action",
                 state === "current" && "border-brand text-fg",
                 state === "upcoming" && "border-input text-muted",
@@ -54,7 +54,7 @@ export function Stepper({ steps, current, onStepChange, label = "Progress", clas
                   className="absolute -inset-1 rounded-full border border-brand"
                 />
               )}
-              {state === "complete" ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : i + 1}
+              {state === "complete" ? <Check aria-hidden className="size-4" strokeWidth={3} /> : i + 1}
             </span>
             <span className={cn("truncate text-sm", state === "upcoming" ? "text-muted" : "font-label text-fg")}>
               {step.title}

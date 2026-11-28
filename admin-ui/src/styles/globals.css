@@ -27,4 +27,11 @@
     line-height: var(--text-base--line-height);
     font-variant-numeric: tabular-nums;
   }
+  /* A filled action button's focus ring is the brand colour, which in dark mode is also its
+     fill, so the ring merged into the button (1:1). A 2px inner line in the label colour keeps
+     the focus state readable on the fill in both themes. Every ring-2 utility already composes
+     --tw-inset-ring-shadow into its box-shadow. */
+  .bg-action:focus-visible {
+    --tw-inset-ring-shadow: inset 0 0 0 2px var(--color-on-action);
+  }
 }

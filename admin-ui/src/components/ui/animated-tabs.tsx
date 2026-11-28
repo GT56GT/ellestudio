@@ -70,7 +70,7 @@ export function AnimatedTabs({ tabs, activeTab, defaultTab, onChange, label, cla
               role="tab"
               id={`${uid}-tab-${tab.id}`}
               aria-selected={on}
-              aria-controls={`${uid}-panel-${tab.id}`}
+              aria-controls={on ? `${uid}-panel-${tab.id}` : undefined}
               tabIndex={on ? 0 : -1}
               onClick={() => select(tab.id)}
               onKeyDown={(e) => onKeyDown(e, i)}

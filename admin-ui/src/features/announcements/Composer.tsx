@@ -5,7 +5,7 @@ import { MorphingButton, type ButtonStatus } from "@/components/ui/morphing-butt
 import { StepPanels, Stepper } from "@/components/ui/stepper";
 import { ApiError, post } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { n } from "@/lib/format";
+import { n, people } from "@/lib/format";
 import { haptic, isTelegram, useMainButton } from "@/lib/telegram";
 import type { Audience } from "./useAnnouncements";
 
@@ -19,7 +19,6 @@ const audiences: { value: Audience; label: string }[] = [
   { value: "active_30d", label: "Only people active in the last 30 days" },
 ];
 
-const people = (count: number) => `${n(count)} ${count === 1 ? "person" : "people"}`;
 
 const button =
   "inline-flex h-11 items-center justify-center rounded-sm px-4 text-base font-label outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50";
@@ -257,7 +256,7 @@ export function Composer({ sizes, blocked, onSent, onDismissed }: ComposerProps)
           title="Send announcement"
           summary={
             <>
-              This goes to <b>{n(reach)}</b> {reach === 1 ? "person" : "people"} in Telegram and can't be unsent. Ellie sends about 10 a second, so it takes about{" "}
+              This goes to <b>{people(reach)}</b> in Telegram and can't be unsent. Ellie sends about 10 a second, so it takes about{" "}
               {Math.max(1, Math.round(reach / 10 / 60))} min. You can cancel it while it's going out.
             </>
           }

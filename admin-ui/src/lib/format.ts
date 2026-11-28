@@ -2,6 +2,9 @@ const num = new Intl.NumberFormat("en");
 
 export const n = (v: number) => num.format(v);
 
+// "1 person", "2 people": the count with the right noun.
+export const people = (count: number) => `${n(count)} ${count === 1 ? "person" : "people"}`;
+
 export function minutes(secs: number) {
   const m = secs / 60;
   return `${Number.isInteger(m) ? m : m.toFixed(1)} min`;

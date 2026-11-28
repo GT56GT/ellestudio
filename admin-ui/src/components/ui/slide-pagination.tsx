@@ -54,9 +54,9 @@ export function SlidePagination({ pageCount, page, onChange, siblings = 1, class
             aria-label={`Page ${p}`}
             aria-current={p === page ? "page" : undefined}
             onClick={() => go(p)}
-            className={cn(cell, "relative", p === page ? "text-on-action" : "text-fg hover:bg-page")}
+            className={cn(cell, "group relative", p === page ? "text-on-action" : "text-fg hover:bg-page")}
           >
-            {p === page && <motion.span layoutId={marker} transition={reduce ? { duration: 0 } : spring} className="absolute inset-0 rounded-sm bg-action" />}
+            {p === page && <motion.span layoutId={marker} transition={reduce ? { duration: 0 } : spring} className="absolute inset-0 rounded-sm bg-action group-focus-visible:inset-ring-2 group-focus-visible:inset-ring-on-action" />}
             <span className="relative">{p}</span>
           </button>
         ),

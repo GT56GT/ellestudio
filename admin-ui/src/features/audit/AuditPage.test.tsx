@@ -64,7 +64,7 @@ describe("AuditPage", () => {
     expect(screen.getByText("Reason: Spam in three groups")).toBeTruthy();
     expect(screen.getByText(/From 203\.0\.113\.9/)).toBeTruthy();
     expect(screen.getByText(/Chrome on macOS/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Open user" }).getAttribute("href")).toBe("#/users/7");
+    expect(screen.getByRole("link", { name: "Open user 7" }).getAttribute("href")).toBe("#/users/7");
     // A null detail is an ordinary row, not a crash.
     expect(screen.getByText("Admin 42 signed out")).toBeTruthy();
     expect(screen.getAllByRole("time")).toHaveLength(2);
