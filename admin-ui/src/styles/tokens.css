@@ -1,0 +1,288 @@
+/* Design tokens (spec 5.1 to 5.4). Feature code uses the role tokens only; the primitive
+   ramps exist so roles can be defined in terms of them. Raw hex is allowed here and nowhere
+   else. `static` keeps every variable in the output even when no utility uses it yet, so the
+   overrides below always have something to override. */
+
+@theme static {
+  /* Reset Tailwind's defaults so only the design's tokens exist. */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  --color-white: #ffffff;
+  --color-saffron: #EFA21B; /* the brand source colour */
+
+  /* Primitives: spec 5.1 */
+  --color-saffron-50: #ffeccc;
+  --color-saffron-100: #f7d0a3;
+  --color-saffron-200: #e4b479;
+  --color-saffron-300: #d1984c;
+  --color-saffron-400: #bd7d03;
+  --color-saffron-500: #a96200;
+  --color-saffron-600: #8d4c00;
+  --color-saffron-700: #703700;
+  --color-saffron-800: #552400;
+  --color-saffron-900: #3a1300;
+  --color-saffron-950: #200400;
+
+  --color-slate-50: #eef2f8;
+  --color-slate-100: #d2d8e0;
+  --color-slate-200: #b7beca;
+  --color-slate-300: #9ca5b4;
+  --color-slate-400: #828d9e;
+  --color-slate-500: #687588;
+  --color-slate-600: #535e70;
+  --color-slate-700: #3e4858;
+  --color-slate-800: #2a3341;
+  --color-slate-900: #18202a;
+  --color-slate-950: #080e15;
+
+  --color-info-50: #d2f6ff;
+  --color-info-100: #addcff;
+  --color-info-200: #88c1ff;
+  --color-info-300: #65a5ff;
+  --color-info-400: #4587f9;
+  --color-info-500: #2b68ee;
+  --color-info-600: #134ed1;
+  --color-info-700: #0034b3;
+  --color-info-800: #001a92;
+  --color-info-900: #000070;
+  --color-info-950: #02004b;
+
+  --color-success-50: #dbfaec;
+  --color-success-100: #b6e4d0;
+  --color-success-200: #91cdb3;
+  --color-success-300: #69b798;
+  --color-success-400: #3da17e;
+  --color-success-500: #008b64;
+  --color-success-600: #00724e;
+  --color-success-700: #005b39;
+  --color-success-800: #004325;
+  --color-success-900: #002d13;
+  --color-success-950: #001705;
+
+  --color-warning-50: #f1f6ce;
+  --color-warning-100: #d7dda5;
+  --color-warning-200: #bdc579;
+  --color-warning-300: #a5ad49;
+  --color-warning-400: #8d9500;
+  --color-warning-500: #767d00;
+  --color-warning-600: #606500;
+  --color-warning-700: #4b4d00;
+  --color-warning-800: #363700;
+  --color-warning-900: #222200;
+  --color-warning-950: #100f00;
+
+  --color-danger-50: #ffe2e1;
+  --color-danger-100: #ffc1bf;
+  --color-danger-200: #ff9f9c;
+  --color-danger-300: #f27c78;
+  --color-danger-400: #e25855;
+  --color-danger-500: #d02b2f;
+  --color-danger-600: #b30015;
+  --color-danger-700: #950000;
+  --color-danger-800: #760000;
+  --color-danger-900: #560000;
+  --color-danger-950: #350000;
+
+  --color-violet-50: #fae8ff;
+  --color-violet-100: #e3c9ff;
+  --color-violet-200: #cdaaff;
+  --color-violet-300: #b78af6;
+  --color-violet-400: #a369ea;
+  --color-violet-500: #8e45dc;
+  --color-violet-600: #7729c0;
+  --color-violet-700: #6000a3;
+  --color-violet-800: #490084;
+  --color-violet-900: #330063;
+  --color-violet-950: #1d0041;
+
+  --color-magenta-50: #ffe1f7;
+  --color-magenta-100: #ffbfdf;
+  --color-magenta-200: #f99dc7;
+  --color-magenta-300: #ea79b0;
+  --color-magenta-400: #d95499;
+  --color-magenta-500: #c72683;
+  --color-magenta-600: #aa006b;
+  --color-magenta-700: #8d0054;
+  --color-magenta-800: #6e003e;
+  --color-magenta-900: #500029;
+  --color-magenta-950: #300014;
+
+  --color-cyan-50: #d8f9ff;
+  --color-cyan-100: #b2e1ec;
+  --color-cyan-200: #8bc9d8;
+  --color-cyan-300: #61b2c5;
+  --color-cyan-400: #2d9cb1;
+  --color-cyan-500: #00859d;
+  --color-cyan-600: #006d85;
+  --color-cyan-700: #00556c;
+  --color-cyan-800: #003e53;
+  --color-cyan-900: #00283a;
+  --color-cyan-950: #001322;
+
+  /* Roles, light (spec 5.2). Overridden for dark and for Telegram below. */
+  --color-page: var(--color-slate-50);
+  --color-surface: var(--color-white);
+  --color-fg: var(--color-slate-900);
+  --color-muted: var(--color-slate-600);
+  --color-line: var(--color-slate-100);
+  --color-input: var(--color-slate-400);
+  --color-action: var(--color-saffron);
+  --color-on-action: var(--color-slate-950);
+  --color-brand: var(--color-saffron-500);
+  --color-accent: var(--color-saffron-600);
+  --color-success: var(--color-success-600);
+  --color-success-tint: var(--color-success-50);
+  --color-success-on-tint: var(--color-success-700);
+  --color-warning: var(--color-warning-600);
+  --color-warning-tint: var(--color-warning-50);
+  --color-warning-on-tint: var(--color-warning-700);
+  --color-danger: var(--color-danger-600);
+  --color-danger-tint: var(--color-danger-50);
+  --color-danger-on-tint: var(--color-danger-700);
+  --color-info: var(--color-info-600);
+  --color-info-tint: var(--color-info-50);
+  --color-info-on-tint: var(--color-info-700);
+  --color-destructive: var(--color-danger-600);
+  --color-chart-1: var(--color-saffron-500);
+  --color-chart-2: var(--color-info-500);
+  --color-chart-3: var(--color-success-500);
+  --color-chart-4: var(--color-violet-500);
+  --color-chart-5: var(--color-magenta-500);
+  --color-chart-6: var(--color-cyan-500);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-weight-label: 550;
+  --font-weight-title: 650;
+
+  /* Type scale: spec 5.3 */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 15px;
+  --text-base--line-height: 22px;
+  --text-lg: 18px;
+  --text-lg--line-height: 24px;
+  --text-xl: 22px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 32px;
+  --text-hero: 44px;
+  --text-hero--line-height: 44px;
+
+  /* Radius and elevation: spec 5.4 (rounded-full is built in) */
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --radius-2xl: 20px;
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+
+@layer base {
+  /* Phone: the hero figure is 34 px. */
+  @media (max-width: 767px) {
+    :root {
+      --text-hero: 34px;
+      --text-hero--line-height: 34px;
+    }
+  }
+
+  /* Dark, chosen by hand. */
+  :root[data-theme="dark"] {
+    --color-page: var(--color-slate-950);
+    --color-surface: var(--color-slate-900);
+    --color-fg: var(--color-slate-50);
+    --color-muted: var(--color-slate-200);
+    --color-line: var(--color-slate-800);
+    --color-input: var(--color-slate-500);
+    --color-brand: var(--color-saffron);
+    --color-accent: var(--color-saffron-200);
+    --color-success: var(--color-success-200);
+    --color-success-tint: var(--color-success-950);
+    --color-success-on-tint: var(--color-success-200);
+    --color-warning: var(--color-warning-200);
+    --color-warning-tint: var(--color-warning-950);
+    --color-warning-on-tint: var(--color-warning-200);
+    --color-danger: var(--color-danger-200);
+    --color-danger-tint: var(--color-danger-950);
+    --color-danger-on-tint: var(--color-danger-200);
+    --color-info: var(--color-info-200);
+    --color-info-tint: var(--color-info-950);
+    --color-info-on-tint: var(--color-info-200);
+    --color-destructive: var(--color-danger-200);
+    --color-chart-1: var(--color-saffron);
+    --color-chart-2: var(--color-info-500);
+    --color-chart-3: var(--color-success-500);
+    --color-chart-4: var(--color-violet-500);
+    --color-chart-5: var(--color-magenta-500);
+    --color-chart-6: var(--color-cyan-500);
+    --shadow-overlay: none;
+  }
+
+  /* Dark, following the system unless the light override is set. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --color-page: var(--color-slate-950);
+      --color-surface: var(--color-slate-900);
+      --color-fg: var(--color-slate-50);
+      --color-muted: var(--color-slate-200);
+      --color-line: var(--color-slate-800);
+      --color-input: var(--color-slate-500);
+      --color-brand: var(--color-saffron);
+      --color-accent: var(--color-saffron-200);
+      --color-success: var(--color-success-200);
+      --color-success-tint: var(--color-success-950);
+      --color-success-on-tint: var(--color-success-200);
+      --color-warning: var(--color-warning-200);
+      --color-warning-tint: var(--color-warning-950);
+      --color-warning-on-tint: var(--color-warning-200);
+      --color-danger: var(--color-danger-200);
+      --color-danger-tint: var(--color-danger-950);
+      --color-danger-on-tint: var(--color-danger-200);
+      --color-info: var(--color-info-200);
+      --color-info-tint: var(--color-info-950);
+      --color-info-on-tint: var(--color-info-200);
+      --color-destructive: var(--color-danger-200);
+      --color-chart-1: var(--color-saffron);
+      --color-chart-2: var(--color-info-500);
+      --color-chart-3: var(--color-success-500);
+      --color-chart-4: var(--color-violet-500);
+      --color-chart-5: var(--color-magenta-500);
+      --color-chart-6: var(--color-cyan-500);
+      --shadow-overlay: none;
+    }
+  }
+
+  /* Inside Telegram the roles it supplies read the --tg-* variables that applyTheme writes
+     (lib/theme.ts); the browser palette for the active scheme is the fallback. Brand, status
+     and chart roles are the same as in the browser. The border is the text colour at 12%. */
+  :root[data-tg]:not([data-theme="dark"]) {
+    --color-page: var(--tg-bg, var(--color-slate-50));
+    --color-surface: var(--tg-surface, var(--color-white));
+    --color-fg: var(--tg-text, var(--color-slate-900));
+    --color-muted: var(--tg-hint, var(--color-slate-600));
+    --color-line: color-mix(in srgb, var(--color-fg) 12%, transparent);
+    --color-input: var(--tg-hint, var(--color-slate-400));
+    --color-action: var(--tg-button, var(--color-saffron));
+    --color-on-action: var(--tg-button-text, var(--color-slate-950));
+    --color-accent: var(--tg-accent, var(--color-saffron-600));
+    --color-destructive: var(--tg-destructive, var(--color-danger-600));
+  }
+
+  :root[data-tg][data-theme="dark"] {
+    --color-page: var(--tg-bg, var(--color-slate-950));
+    --color-surface: var(--tg-surface, var(--color-slate-900));
+    --color-fg: var(--tg-text, var(--color-slate-50));
+    --color-muted: var(--tg-hint, var(--color-slate-200));
+    --color-line: color-mix(in srgb, var(--color-fg) 12%, transparent);
+    --color-input: var(--tg-hint, var(--color-slate-500));
+    --color-action: var(--tg-button, var(--color-saffron));
+    --color-on-action: var(--tg-button-text, var(--color-slate-950));
+    --color-accent: var(--tg-accent, var(--color-saffron-200));
+    --color-destructive: var(--tg-destructive, var(--color-danger-200));
+  }
+}

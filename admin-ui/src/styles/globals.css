@@ -1,5 +1,24 @@
-/* Task 1: theme + utilities only. Preflight (tailwindcss/preflight) is left out so the
-   legacy src/styles.css pages keep their look; Task 2 owns the real stylesheet and adds it. */
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+/* Entry stylesheet. Tailwind (with preflight) first, then the design tokens (colour roles,
+   type scale, radius, elevation). The legacy pages still load src/styles.css beside this. */
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--color-page);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+}
