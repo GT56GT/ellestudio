@@ -9,7 +9,6 @@ import { isKnownPath, navItem } from "@/app/nav";
 import { useShell } from "@/app/useShell";
 import { Page } from "@/components/Page";
 import { Failed, Loading } from "./components/States";
-import { Groups } from "./pages/Groups";
 import { Voices } from "./pages/Voices";
 import { Settings } from "./pages/Settings";
 import { Broadcasts } from "./pages/Broadcasts";
@@ -24,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // Every screen but Overview loads on demand, so the first paint stays small.
 const UsersPage = lazy(() => import("@/features/users/UsersPage").then((m) => ({ default: m.UsersPage })));
 const UserPage = lazy(() => import("@/features/users/UserPage").then((m) => ({ default: m.UserPage })));
+const GroupsPage = lazy(() => import("@/features/groups/GroupsPage").then((m) => ({ default: m.GroupsPage })));
 
 // The page frame with its title shows at once while a screen's code arrives.
 function Pending({ title, lede, back }: { title: string; lede?: string; back?: { label: string; to: string } }) {
@@ -125,7 +125,9 @@ export function App() {
       <UsersPage />
     </Suspense>
   ) : section === "/groups" ? (
-    <Groups route={route} />
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <GroupsPage />
+    </Suspense>
   ) : section === "/voices" ? (
     <Voices route={route} />
   ) : section === "/broadcasts" ? (
@@ -141,8 +143,8 @@ export function App() {
   );
 
   // The old pages render inside the new shell until their redesigned screens land. Overview,
-  // Users and user detail draw their own <Page>, so those sit outside it.
-  const ownsPage = userMatch || section === "/" || section === "/users";
+  // Users, user detail and Groups draw their own <Page>, so those sit outside it.
+  const ownsPage = userMatch || section === "/" || section === "/users" || section === "/groups";
   return (
     <Shell adminName={adminName} onSignOut={doSignOut}>
       {ownsPage ? (
