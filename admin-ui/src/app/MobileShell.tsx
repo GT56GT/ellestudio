@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Ellipsis, LogOut } from "lucide-react";
 import { go, useRoute } from "@/app/router";
 import { NAV, activeSection } from "@/app/nav";
@@ -19,11 +19,18 @@ export function MobileShell({ onSignOut, children }: ShellProps) {
   const inDock = NAV.some((n) => n.dock && n.path === section);
   const telegram = isTelegram();
 
-  // The one owner of Telegram's BackButton: an open sheet comes first (it closes), then the
-  // page's own back, else hidden. Decided from state, so it doesn't depend on effect order.
-  const [pageBack, setPageBack] = useState<(() => void) | null>(null);
-  const registerBack = useCallback((h: (() => void) | null) => setPageBack(() => h), []);
-  useBackButton(more ? () => setMore(false) : pageBack);
+  // The one owner of Telegram's BackButton: the More sheet comes first (it closes), then the
+  // latest registered back (an open confirm sheet, else the page's own), else hidden. Decided from state, so it doesn't depend on effect order.
+  // A stack: pages and open sheets push a handler, the latest one wins.
+  const [backs, setBacks] = useState<{ id: number; fn: () => void }[]>([]);
+  const nextId = useRef(0);
+  const registerBack = useCallback((fn: () => void) => {
+    const id = nextId.current++;
+    setBacks((b) => [...b, { id, fn }]);
+    return () => setBacks((b) => b.filter((e) => e.id !== id));
+  }, []);
+  const top = backs.length ? backs[backs.length - 1].fn : null;
+  useBackButton(more ? () => setMore(false) : top);
 
   const items = [
     ...NAV.filter((n) => n.dock).map((n) => ({ id: n.path, label: n.label, icon: <n.icon className="size-5" aria-hidden />, action: () => go(n.path) })),

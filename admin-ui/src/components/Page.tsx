@@ -6,9 +6,10 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { isTelegram } from "@/lib/telegram";
 import { cn } from "@/lib/cn";
 
-// The phone shell is the one owner of Telegram's BackButton. A page only tells it where
-// "back" goes; the shell decides what the button does (an open sheet comes first).
-export const RegisterBack = createContext<(handler: (() => void) | null) => void>(() => {});
+// The phone shell is the one owner of Telegram's BackButton. A page or an open sheet only tells
+// it where "back" goes: registering pushes a handler onto a stack and returns the function that
+// removes it. The latest registrant wins; the shell's own More sheet outranks all of them.
+export const RegisterBack = createContext<(handler: () => void) => () => void>(() => () => {});
 
 export interface PageProps {
   title: string;
@@ -28,8 +29,8 @@ export function Page({ title, lede, actions, back, children }: PageProps) {
   const registerBack = useContext(RegisterBack);
   const backTo = back?.to;
   useEffect(() => {
-    registerBack(backTo ? () => go(backTo) : null);
-    return () => registerBack(null);
+    if (!backTo) return;
+    return registerBack(() => go(backTo));
   }, [registerBack, backTo]);
 
   return (

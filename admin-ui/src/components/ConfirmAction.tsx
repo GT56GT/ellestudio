@@ -1,5 +1,6 @@
-import { useId, useState, type ReactNode } from "react";
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useShell } from "@/app/useShell";
+import { RegisterBack } from "@/components/Page";
 import { Alert } from "@/components/ui/alert";
 import { DragToConfirm } from "@/components/ui/drag-to-confirm";
 import { SettleModal } from "@/components/ui/settle-modal";
@@ -44,6 +45,14 @@ export function ConfirmAction<T>(p: ConfirmActionProps<T>) {
   const [error, setError] = useState<string | null>(null);
   const reasonId = useId();
 
+  // On the phone shell the sheet takes over Telegram's BackButton: it closes the sheet.
+  const registerBack = useContext(RegisterBack);
+  const closeRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (!phone) return;
+    return registerBack(() => closeRef.current());
+  }, [phone, registerBack]);
+
   const trimmed = reason.trim();
   const missing = trimmed.length < MIN_REASON ? "Add a reason first" : null;
   const stopped = busy || !!missing || !!p.blocked;
@@ -51,6 +60,7 @@ export function ConfirmAction<T>(p: ConfirmActionProps<T>) {
   const close = () => {
     if (!busy) p.onClose();
   };
+  closeRef.current = close;
   const submit = async () => {
     if (stopped) return;
     setBusy(true);

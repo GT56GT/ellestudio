@@ -7,10 +7,16 @@ vi.mock("@/lib/telegram", async () => ({
   ...(await vi.importActual<typeof import("@/lib/telegram")>("@/lib/telegram")),
   isTelegram: () => true,
 }));
-vi.mock("@/lib/api", () => ({ get: vi.fn().mockResolvedValue({ bot: null, bot_online: false }) }));
+vi.mock("@/lib/api", () => ({
+  get: vi.fn().mockResolvedValue({ bot: null, bot_online: false }),
+  post: vi.fn(),
+  ApiError: class extends Error {},
+}));
 
 import { MobileShell } from "./MobileShell";
 import { Page } from "@/components/Page";
+import { ConfirmAction } from "@/components/ConfirmAction";
+import { useState } from "react";
 
 // A fake Telegram BackButton that keeps its real state: visible, and its click handlers.
 function fakeBackButton() {
@@ -33,6 +39,29 @@ function app(back?: { label: string; to: string }) {
       <MobileShell adminName="Ada" onSignOut={() => {}}>
         <Page title="User 1" back={back}>
           x
+        </Page>
+      </MobileShell>
+    </QueryClientProvider>
+  );
+}
+
+// A page with a button that opens a ConfirmAction, the way the real screens will.
+function Confirming() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>Ask</button>
+      {open && <ConfirmAction title="Ban Ada" summary="Stops Ada." confirmLabel="Ban" path="/x" onDone={() => {}} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function confirmApp(back?: { label: string; to: string }) {
+  return (
+    <QueryClientProvider client={new QueryClient()}>
+      <MobileShell adminName="Ada" onSignOut={() => {}}>
+        <Page title="User 1" back={back}>
+          <Confirming />
         </Page>
       </MobileShell>
     </QueryClientProvider>
@@ -86,6 +115,30 @@ describe("Telegram BackButton in the phone shell", () => {
     render(app());
     await userEvent.click(screen.getByRole("button", { name: "More" }));
     await screen.findByRole("dialog");
+    expect(bb.visible).toBe(true);
+    act(() => bb.press());
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(bb.visible).toBe(false);
+  });
+
+  it("an open confirm sheet keeps the button, closes on press, then the page's back returns", async () => {
+    render(confirmApp({ label: "All users", to: "/users" }));
+    await userEvent.click(screen.getByRole("button", { name: "Ask" }));
+    await screen.findByRole("dialog", { name: "Ban Ada" });
+    expect(bb.visible).toBe(true);
+    act(() => bb.press());
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(window.location.hash).toBe("#/users/1"); // closed the sheet, did not navigate
+    expect(bb.visible).toBe(true);
+    act(() => bb.press());
+    expect(window.location.hash).toBe("#/users");
+  });
+
+  it("a confirm sheet on a page without back shows the button and hides it on close", async () => {
+    render(confirmApp());
+    expect(bb.visible).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "Ask" }));
+    await screen.findByRole("dialog", { name: "Ban Ada" });
     expect(bb.visible).toBe(true);
     act(() => bb.press());
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
