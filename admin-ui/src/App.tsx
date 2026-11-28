@@ -9,7 +9,6 @@ import { isKnownPath, navItem } from "@/app/nav";
 import { useShell } from "@/app/useShell";
 import { Page } from "@/components/Page";
 import { Failed, Loading } from "./components/States";
-import { Overview } from "./pages/Overview";
 import { Users } from "./pages/Users";
 import { UserDetail } from "./pages/UserDetail";
 import { Groups } from "./pages/Groups";
@@ -21,6 +20,7 @@ import { Sessions } from "./pages/Sessions";
 import { NotFound } from "@/components/ui/not-found";
 import { AuthFrame, SigningIn } from "@/features/auth/AuthFrame";
 import { SignIn } from "@/features/auth/SignIn";
+import { OverviewPage } from "@/features/overview/OverviewPage";
 
 // Telegram's script reads its version and theme from the hash, so the hash is cleared only after
 // it loads. A script that never loads must not stall sign-in, so the wait is capped.
@@ -117,16 +117,18 @@ export function App() {
   ) : section === "/sessions" ? (
     <Sessions onSignedOut={() => (signedOut(), go("/"))} />
   ) : (
-    <Overview />
+    <OverviewPage />
   );
 
-  // The old pages render inside the new shell until their redesigned screens land. User
-  // detail still draws its own header, so it sits outside <Page>.
+  // The old pages render inside the new shell until their redesigned screens land. Overview
+  // draws its own <Page>, and so does user detail (for now), so those sit outside it.
   const page = navItem(route.path);
   return (
     <Shell adminName={adminName} onSignOut={doSignOut}>
       {userMatch ? (
         <div className="p-4">{body}</div>
+      ) : section === "/" ? (
+        body
       ) : (
         <Page title={page.label} lede={page.lede}>
           <div className="col-span-12">{body}</div>

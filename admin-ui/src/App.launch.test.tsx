@@ -27,7 +27,7 @@ vi.mock("@/lib/api", async () => {
     }),
   };
 });
-vi.mock("./pages/Overview", () => ({ Overview: () => <p>Overview page</p> }));
+vi.mock("@/features/overview/OverviewPage", () => ({ OverviewPage: () => <p>Overview page</p> }));
 
 import { App } from "./App";
 

@@ -23,6 +23,10 @@ describe("cn", () => {
   it("lets the later Tailwind utility win", () => {
     expect(cn("p-2", "p-4")).toBe("p-4");
   });
+  it("keeps the hero type size beside a text colour", () => {
+    expect(cn("text-hero font-title text-fg")).toBe("text-hero font-title text-fg");
+    expect(cn("text-lg", "text-hero")).toBe("text-hero");
+  });
   it("drops falsy values", () => {
     expect(cn("a", false && "b", undefined, "c")).toBe("a c");
   });
