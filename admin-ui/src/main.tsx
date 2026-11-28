@@ -4,7 +4,6 @@ import { App } from "./App";
 import { Providers } from "@/app/providers";
 import { loadTelegram } from "@/lib/telegram";
 import "./styles/globals.css";
-import "./styles.css";
 
 // Read before App clears the launch hash.
 void loadTelegram();

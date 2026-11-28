@@ -15,10 +15,6 @@ const allowed = [/^src\/components\/ui\//, /^src\/styles\//, /^src\/features\/[^
 // so they are exempt until then. (src/pages/ is outside `checked`; the old components are listed here.)
 const legacyComponents = new Set([
   "src/components/ActionDialog.tsx",
-  "src/components/Icons.tsx",
-  "src/components/Meter.tsx",
-  "src/components/Tally.tsx",
-  "src/components/Wave.tsx",
   "src/components/useLoad.ts",
 ]);
 

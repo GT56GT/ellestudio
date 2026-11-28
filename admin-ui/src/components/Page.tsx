@@ -38,7 +38,7 @@ export function Page({ title, lede, actions, back, children }: PageProps) {
       <header className={cn("flex items-start justify-between gap-4", !phone && "col-span-12")}>
         <div className="min-w-0">
           {back && !inTelegram && <Breadcrumb className="-ml-2" items={[{ label: back.label, href: `#${back.to}` }, { label: title }]} />}
-          <h1 className={cn("text-xl font-title text-fg", inTelegram && "sr-only")}>{title}</h1>
+          <h1 className={cn("wrap-anywhere text-xl font-title text-fg", inTelegram && "sr-only")}>{title}</h1>
           {lede && !inTelegram && <p className="text-base text-muted">{lede}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-3">

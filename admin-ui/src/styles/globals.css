@@ -1,6 +1,11 @@
 /* Entry stylesheet. Tailwind (with preflight) first, then the design tokens (colour roles,
    type scale, radius, elevation). The legacy pages still load src/styles.css beside this. */
+/* The legacy stylesheet sits in its own layer between base and utilities. Unlayered, its bare
+   `button`, `a` and `input` rules beat every Tailwind utility (a `text-on-action` button read
+   light on saffron). Layered, it still beats the resets and the new screens' utilities beat it. */
+@layer theme, base, legacy, components, utilities;
 @import "tailwindcss";
+@import "../styles.css" layer(legacy);
 @import "./tokens.css";
 @import "./shell.css";
 

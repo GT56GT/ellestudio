@@ -153,7 +153,9 @@ export function BarChart({ data, series, height = 220, formatValue = defaultForm
       <p className="sr-only" role="status" aria-live="polite">
         {active === null ? "" : `${data[active].label}: ${series.map((s) => `${s.label} ${formatValue(val(data[active], s.key))}`).join(", ")}`}
       </p>
-      <table className="sr-only">
+      {/* The wrapper does the hiding: a table ignores overflow, so on its own its cells widen the page. */}
+      <div className="sr-only">
+      <table>
         <caption>{ariaLabel}</caption>
         <thead>
           <tr>
@@ -176,6 +178,7 @@ export function BarChart({ data, series, height = 220, formatValue = defaultForm
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

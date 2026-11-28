@@ -69,7 +69,7 @@ describe("check-tokens", () => {
   });
   it("exempts legacy code (src/pages and the old components) until Task 14", () => {
     const body = `export const A = () => <div className="p-[13px]" style={{ top: 1 }} data-c="#abcdef" />;\n`;
-    for (const p of ["src/pages/A.tsx", "src/components/Icons.tsx"]) {
+    for (const p of ["src/pages/A.tsx", "src/components/ActionDialog.tsx"]) {
       expect(run(fixture(p, body).root).status).toBe(0);
     }
     expect(run(fixture("src/components/NewThing.tsx", body).root).status).toBe(1);

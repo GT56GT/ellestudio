@@ -164,7 +164,9 @@ export function InteractiveAreaChart({ data, series, height = 260, formatValue =
       <p className="sr-only" role="status" aria-live="polite">
         {active === null ? "" : `${tipDate.format(data[active].date)}: ${series.map((s) => `${s.label} ${formatValue(val(data[active], s.key))}`).join(", ")}`}
       </p>
-      <table className="sr-only">
+      {/* The wrapper does the hiding: a table ignores overflow, so on its own its cells widen the page. */}
+      <div className="sr-only">
+      <table>
         <caption>{ariaLabel}</caption>
         <thead>
           <tr>
@@ -187,6 +189,7 @@ export function InteractiveAreaChart({ data, series, height = 260, formatValue =
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { ApiError, get, signInWithTelegramApp, signOut, whenSignedOut } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { go, replaceHash, useRoute } from "@/app/router";
@@ -9,8 +9,6 @@ import { isKnownPath, navItem } from "@/app/nav";
 import { useShell } from "@/app/useShell";
 import { Page } from "@/components/Page";
 import { Failed, Loading } from "./components/States";
-import { Users } from "./pages/Users";
-import { UserDetail } from "./pages/UserDetail";
 import { Groups } from "./pages/Groups";
 import { Voices } from "./pages/Voices";
 import { Settings } from "./pages/Settings";
@@ -21,6 +19,23 @@ import { NotFound } from "@/components/ui/not-found";
 import { AuthFrame, SigningIn } from "@/features/auth/AuthFrame";
 import { SignIn } from "@/features/auth/SignIn";
 import { OverviewPage } from "@/features/overview/OverviewPage";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Every screen but Overview loads on demand, so the first paint stays small.
+const UsersPage = lazy(() => import("@/features/users/UsersPage").then((m) => ({ default: m.UsersPage })));
+const UserPage = lazy(() => import("@/features/users/UserPage").then((m) => ({ default: m.UserPage })));
+
+// The page frame with its title shows at once while a screen's code arrives.
+function Pending({ title, lede, back }: { title: string; lede?: string; back?: { label: string; to: string } }) {
+  return (
+    <Page title={title} lede={lede} back={back}>
+      <div role="status" aria-busy="true" aria-label="Loading" className="col-span-12 space-y-3">
+        <Skeleton className="h-11 w-full rounded-sm" />
+        <Skeleton className="h-64 w-full rounded-lg" />
+      </div>
+    </Page>
+  );
+}
 
 // Telegram's script reads its version and theme from the hash, so the hash is cleared only after
 // it loads. A script that never loads must not stall sign-in, so the wait is capped.
@@ -100,10 +115,15 @@ export function App() {
   const userMatch = route.path.match(/^\/users\/(-?\d+)$/);
   const section = navItem(route.path).path;
 
+  const page = navItem(route.path);
   const body = userMatch ? (
-    <UserDetail id={userMatch[1]} adminIds={auth.me.admin_ids ?? []} />
+    <Suspense fallback={<Pending title={`User ${userMatch[1]}`} back={{ label: "Users", to: "/users" }} />}>
+      <UserPage id={userMatch[1]} />
+    </Suspense>
   ) : section === "/users" ? (
-    <Users route={route} />
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <UsersPage />
+    </Suspense>
   ) : section === "/groups" ? (
     <Groups route={route} />
   ) : section === "/voices" ? (
@@ -120,14 +140,12 @@ export function App() {
     <OverviewPage />
   );
 
-  // The old pages render inside the new shell until their redesigned screens land. Overview
-  // draws its own <Page>, and so does user detail (for now), so those sit outside it.
-  const page = navItem(route.path);
+  // The old pages render inside the new shell until their redesigned screens land. Overview,
+  // Users and user detail draw their own <Page>, so those sit outside it.
+  const ownsPage = userMatch || section === "/" || section === "/users";
   return (
     <Shell adminName={adminName} onSignOut={doSignOut}>
-      {userMatch ? (
-        <div className="p-4">{body}</div>
-      ) : section === "/" ? (
+      {ownsPage ? (
         body
       ) : (
         <Page title={page.label} lede={page.lede}>
