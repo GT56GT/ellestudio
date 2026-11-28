@@ -289,5 +289,3 @@ textarea.input { height: auto; padding: 8px 12px; resize: vertical; }
 
 /* ------------------------------------------------------------ announcement preview */
 
-.preview-bubble { max-width: 420px; padding: 10px 12px; border-radius: 12px 12px 12px 4px; background: var(--panel-2); border: 1px solid var(--line); font-size: 14px; }
-.preview-button { margin-top: 8px; padding: 6px; text-align: center; border-radius: 8px; background: var(--accent-soft); font-size: 13px; font-weight: 550; }
