@@ -21,6 +21,9 @@ interface TelegramMainButton extends TelegramButton {
 export interface TelegramWebApp {
   ready(): void;
   expand(): void;
+  /** Bot API 7.7+. */
+  disableVerticalSwipes?(): void;
+  isVersionAtLeast?(version: string): boolean;
   initData?: string;
   colorScheme: "light" | "dark";
   themeParams: TelegramThemeParams;
@@ -70,7 +73,7 @@ function syncTheme(app: TelegramWebApp): void {
 let loading: Promise<TelegramWebApp | null> | null = null;
 
 // loadTelegram injects Telegram's script once, only inside Telegram, then
-// readies the app, expands it and keeps the theme in step with Telegram's.
+// readies the app, expands it, stops Telegram's swipe-to-close and keeps the theme in step with Telegram's.
 export function loadTelegram(): Promise<TelegramWebApp | null> {
   if (loading) return loading;
   if (!isTelegram()) return Promise.resolve(null);
@@ -80,6 +83,9 @@ export function loadTelegram(): Promise<TelegramWebApp | null> {
       if (!app) return resolve(null);
       app.ready();
       app.expand();
+      // Telegram's own vertical swipe would collapse the Mini App before a pull-to-refresh can
+      // register. Only Bot API 7.7+ has the method.
+      if (typeof app.disableVerticalSwipes === "function" && (app.isVersionAtLeast?.("7.7") ?? true)) app.disableVerticalSwipes();
       syncTheme(app);
       app.onEvent("themeChanged", () => syncTheme(app));
       resolve(app);

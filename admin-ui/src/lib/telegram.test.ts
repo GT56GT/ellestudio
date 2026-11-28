@@ -144,3 +144,43 @@ describe("isTelegram is sticky", () => {
     expect(fresh.isTelegram()).toBe(true);
   });
 });
+
+describe("loadTelegram and vertical swipes", () => {
+  const inTelegram = () => {
+    window.location.hash = "#tgWebAppData=query_id%3DAA";
+    return { ...install(), themeParams: {}, colorScheme: "light" as const };
+  };
+  const load = async (app: object) => {
+    (window as unknown as { Telegram: unknown }).Telegram = { WebApp: app };
+    vi.resetModules();
+    return (await import("./telegram")).loadTelegram();
+  };
+
+  it("turns off Telegram's vertical swipe when the method exists", async () => {
+    const app = { ...inTelegram(), disableVerticalSwipes: vi.fn(), isVersionAtLeast: vi.fn(() => true) };
+    await load(app);
+    expect(app.isVersionAtLeast).toHaveBeenCalledWith("7.7");
+    expect(app.disableVerticalSwipes).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not call it, and does not throw, when the method is missing", async () => {
+    const app = inTelegram();
+    await expect(load(app)).resolves.toBeTruthy();
+    expect(app.ready).toHaveBeenCalled();
+  });
+
+  it("does not call it on a version older than 7.7", async () => {
+    const app = { ...inTelegram(), disableVerticalSwipes: vi.fn(), isVersionAtLeast: vi.fn(() => false) };
+    await load(app);
+    expect(app.disableVerticalSwipes).not.toHaveBeenCalled();
+  });
+
+  it("calls nothing outside Telegram", async () => {
+    window.location.hash = "";
+    const app = { ...install(), disableVerticalSwipes: vi.fn() };
+    delete (window as unknown as { Telegram?: unknown }).Telegram;
+    vi.resetModules();
+    await expect((await import("./telegram")).loadTelegram()).resolves.toBeNull();
+    expect(app.disableVerticalSwipes).not.toHaveBeenCalled();
+  });
+});
