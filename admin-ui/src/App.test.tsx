@@ -7,6 +7,8 @@ const gate = new Promise<null>((r) => (release = () => r(null)));
 vi.mock("@/lib/telegram", () => ({
   launchData: () => "query_id=AA",
   loadTelegram: () => gate,
+  isTelegram: () => true,
+  useBackButton: () => {},
 }));
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");

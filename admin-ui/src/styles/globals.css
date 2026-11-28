@@ -2,6 +2,7 @@
    type scale, radius, elevation). The legacy pages still load src/styles.css beside this. */
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./shell.css";
 
 @layer base {
   html {
