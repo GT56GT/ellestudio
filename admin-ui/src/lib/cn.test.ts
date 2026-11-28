@@ -29,22 +29,45 @@ describe("cn", () => {
 });
 
 describe("check-tokens", () => {
-  it("fails on arbitrary values in feature code", () => {
-    const { root } = fixture("src/features/x/A.tsx", `export const A = () => <div className="p-[13px]" />;\n`);
-    const r = run(root);
+  const feature = (body: string) => fixture("src/features/x/A.tsx", body);
+  const bad = (body: string, line = 1) => {
+    const r = run(feature(body).root);
     expect(r.status).toBe(1);
-    expect(r.stdout).toContain("A.tsx:1");
+    expect(r.stdout).toContain(`A.tsx:${line}:`);
+  };
+  const ok = (body: string) => expect(run(feature(body).root).status).toBe(0);
+
+  it("fails on arbitrary values in className", () => bad(`export const A = () => <div className="p-[13px]" />;\n`));
+  it("fails on arbitrary values in cva and cn", () => {
+    bad(`const v = cva("w-[3px]", { variants: {} });\n`);
+    bad(`const c = cn("a", cond && 'h-[2rem]');\n`);
   });
-  it("fails on inline styles and hex colours", () => {
-    const a = fixture("src/app/B.tsx", `export const B = () => <div style={{ top: 1 }} />;\n`);
-    expect(run(a.root).status).toBe(1);
-    const b = fixture("src/components/C.tsx", `const c = "#fff";\n`);
-    expect(run(b.root).status).toBe(1);
+  it("fails on multi-line class strings and reports the right line", () =>
+    bad(`export const A = () => (\n  <div\n    className={cn(\n      "flex",\n      "gap-[7px]",\n    )}\n  />\n);\n`, 5));
+  it("fails on template literals with interpolation", () => {
+    bad("const c = `a ${x} p-[3px]`;\n");
+    bad("const c = `a\n  ${x}\n  p-[3px]`;\n", 3);
   });
-  it("allows the ui, styles and charts folders and legacy code", () => {
+  it("fails on inline styles and hex colours in strings", () => {
+    bad(`export const B = () => <div style={{ top: 1 }} />;\n`);
+    bad(`const c = "#fff";\n`);
+    bad("const c = `color: #abcdef`;\n");
+  });
+  it("ignores hex colours and arbitrary values in comments", () =>
+    ok(`// see #123 and p-[3px]\n/* #fff\n   w-[2px] */\nconst a = "ok"; // #abc\n`));
+  it("does not flag ordinary strings, brackets or indexing", () =>
+    ok(`const a = arr[0]; const b = "grid-cols-2"; const u = "http://x.test/y";\n`));
+  it("allows the ui, styles and charts folders", () => {
     const body = `export const A = () => <div className="p-[13px]" style={{ top: 1 }} data-c="#abcdef" />;\n`;
-    for (const p of ["src/components/ui/A.tsx", "src/styles/a.ts", "src/features/x/charts/A.tsx", "src/pages/A.tsx"]) {
+    for (const p of ["src/components/ui/A.tsx", "src/styles/a.ts", "src/features/x/charts/A.tsx"]) {
       expect(run(fixture(p, body).root).status).toBe(0);
     }
+  });
+  it("exempts legacy code (src/pages and the old components) until Task 14", () => {
+    const body = `export const A = () => <div className="p-[13px]" style={{ top: 1 }} data-c="#abcdef" />;\n`;
+    for (const p of ["src/pages/A.tsx", "src/components/Icons.tsx"]) {
+      expect(run(fixture(p, body).root).status).toBe(0);
+    }
+    expect(run(fixture("src/components/NewThing.tsx", body).root).status).toBe(1);
   });
 });
