@@ -12,7 +12,7 @@ import type { OverrideKey, Overrides } from "@/lib/types";
 import { allFields, draftFrom, overridesFor, sameDraft, toShown, type Draft } from "./fields";
 import { LimitsForm, withUnit } from "./LimitsForm";
 import { PauseCard } from "./PauseCard";
-import { SETTINGS_KEY, useSettings } from "./useSettings";
+import { SETTINGS_KEY, useSettings, type SettingsData } from "./useSettings";
 
 // The draft and what it is measured against. `base` is the last saved state shown as inputs, and
 // `stored` the exact values behind it. `version` says which loaded data they came from.
@@ -50,12 +50,20 @@ export function SettingsPage() {
   // A ref, not state: two MainButton taps in the same tick both see the old state.
   const opening = useRef(false);
 
-  // The draft is seeded once for each version of the saved limits. A new version replaces it only
-  // while nothing is being edited, so a refetch never wipes what an admin is typing.
+  // The draft is seeded once for each version of the saved limits. A new version is merged in
+  // field by field against the old base, so a refetch never wipes what an admin is typing and
+  // never turns another admin's change to an untouched field into a change of theirs: a field
+  // the admin edited keeps their value (even if the server changed it too, and it still counts
+  // as a change); every other field takes the fresh saved value.
   let current = seed;
   if (data && versionOf(data.overrides) !== seed?.version) {
     const fresh = seedFrom(data.overrides);
-    current = !seed || sameDraft(seed.draft, seed.base) ? fresh : { ...seed, base: fresh.base, stored: fresh.stored, version: fresh.version };
+    if (!seed) current = fresh;
+    else {
+      const draft = { ...fresh.base };
+      for (const f of allFields) if (seed.draft[f.key] !== seed.base[f.key]) draft[f.key] = seed.draft[f.key];
+      current = { draft, base: fresh.base, stored: fresh.stored, version: fresh.version };
+    }
     setSeed(current);
   }
 
@@ -167,7 +175,12 @@ export function SettingsPage() {
           onClose={close}
           onDone={(out) => {
             // What the server kept is the new "saved" state, so nothing is left to save.
-            if (out?.overrides) setSeed(seedFrom(out.overrides));
+            // Written to the cache first: until the refetch returns, the cached data would
+            // otherwise look like a newer version and put the old values back.
+            if (out?.overrides) {
+              client.setQueryData<SettingsData>(SETTINGS_KEY, { ...data, overrides: out.overrides });
+              setSeed(seedFrom(out.overrides));
+            }
             close();
             refresh();
             notify("Saved. Ellie uses the new limits within 30 seconds.", "success");

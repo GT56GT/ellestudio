@@ -93,7 +93,7 @@ describe("SettingsPage: the fields", () => {
     show();
     expect((await field("Characters read aloud (chars)")).placeholder).toBe("5,000 (default)");
     expect(screen.getByLabelText(/Transcription \(min\)/)).toHaveProperty("placeholder", "10 (default)");
-    expect(screen.getByLabelText(/New voices/)).toHaveProperty("placeholder", "3 (default)");
+    expect(screen.getByLabelText("New voices")).toHaveProperty("placeholder", "3 (default)");
     await userEvent.setup().click(tab("Groups"));
     expect(screen.getByLabelText(/Wait between one person's requests \(s\)/)).toHaveProperty("placeholder", "5 (default)");
     expect(screen.getByLabelText(/Transcription per group, per day \(min\)/)).toHaveProperty("placeholder", "30 (default)");
@@ -251,16 +251,74 @@ describe("SettingsPage: saving", () => {
 });
 
 describe("SettingsPage: unsaved edits and refetches", () => {
-  it("does not overwrite in-progress edits when the data is read again", async () => {
+  it("keeps the admin's edit and takes another admin's change to a field they did not touch, without counting it as theirs", async () => {
     serve();
     show();
     type(await field("Characters read aloud (chars)"), "6000");
-    // Someone else changes another limit; the page reads again.
+    // Someone else sets another limit; the page reads again.
     data = { ...data, overrides: { daily_creations: 7 } };
+    await act(async () => void (await client.invalidateQueries({ queryKey: SETTINGS_KEY })));
+    await waitFor(() => expect((screen.getByLabelText("New voices") as HTMLInputElement).value).toBe("7"));
+    expect((screen.getByLabelText("Characters read aloud (chars)") as HTMLInputElement).value).toBe("6000");
+    expect(screen.getByText("1 unsaved change")).toBeTruthy();
+    expect(tab("Each person").textContent).toContain("1");
+  });
+
+  it("keeps the admin's edit when the server changed the same field, and still shows it as a change", async () => {
+    serve({ overrides: { daily_chars: 8000 } });
+    show();
+    type(await field("Characters read aloud (chars)"), "6000");
+    data = { ...data, overrides: { daily_chars: 9000 } };
     await act(async () => void (await client.invalidateQueries({ queryKey: SETTINGS_KEY })));
     await waitFor(() => expect(api.get.mock.calls.filter((c) => c[0] === "/api/settings").length).toBeGreaterThan(1));
     expect((screen.getByLabelText("Characters read aloud (chars)") as HTMLInputElement).value).toBe("6000");
-    expect((screen.getByLabelText(/New voices/) as HTMLInputElement).value).toBe("");
+    expect(screen.getByText("1 unsaved change")).toBeTruthy();
+  });
+
+  it("saving after another admin's change keeps that change", async () => {
+    const user = userEvent.setup();
+    serve();
+    show();
+    type(await field("Characters read aloud (chars)"), "6000");
+    data = { ...data, overrides: { daily_creations: 7 } };
+    await act(async () => void (await client.invalidateQueries({ queryKey: SETTINGS_KEY })));
+    await waitFor(() => expect((screen.getByLabelText("New voices") as HTMLInputElement).value).toBe("7"));
+    await user.click(button("Save limits"));
+    const dialog = await screen.findByRole("dialog", { name: "Save limits" });
+    expect(within(dialog).queryByText(/New voices/)).toBeNull();
+    await fillReason(dialog);
+    api.post.mockResolvedValueOnce({ overrides: { daily_chars: 6000, daily_creations: 7 } });
+    await user.click(within(dialog).getByRole("button", { name: "Save limits" }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith("/api/settings", { overrides: { daily_chars: 6000, daily_creations: 7 }, reason: "Cartesia credits are low" }));
+  });
+
+  it("shows the saved values while the refetch after a save is still pending, and a second save keeps them", async () => {
+    const user = userEvent.setup();
+    serve();
+    show();
+    type(await field("Characters read aloud (chars)"), "7000");
+    await user.click(button("Save limits"));
+    let dialog = await screen.findByRole("dialog", { name: "Save limits" });
+    await fillReason(dialog);
+    // The server has the new value, but the read that would show it is held open.
+    let release: (d: Data) => void = () => {};
+    api.post.mockImplementationOnce(async () => {
+      api.get.mockImplementation(() => new Promise((r) => (release = r)));
+      return { overrides: { daily_chars: 7000 } };
+    });
+    await user.click(within(dialog).getByRole("button", { name: "Save limits" }));
+    await screen.findByText("Saved. Ellie uses the new limits within 30 seconds.");
+    expect((screen.getByLabelText("Characters read aloud (chars)") as HTMLInputElement).value).toBe("7000");
+    expect((button("Save limits") as HTMLButtonElement).disabled).toBe(true);
+    // Edit another field before the read returns, and save again.
+    type(screen.getByLabelText("New voices"), "4");
+    await user.click(button("Save limits"));
+    dialog = await screen.findByRole("dialog", { name: "Save limits" });
+    await fillReason(dialog);
+    api.post.mockResolvedValueOnce({ overrides: { daily_chars: 7000, daily_creations: 4 } });
+    await user.click(within(dialog).getByRole("button", { name: "Save limits" }));
+    await waitFor(() => expect(api.post).toHaveBeenLastCalledWith("/api/settings", { overrides: { daily_chars: 7000, daily_creations: 4 }, reason: "Cartesia credits are low" }));
+    await act(async () => release({ ...data, overrides: { daily_chars: 7000 } }));
   });
 
   it("takes the new values when nothing is being edited", async () => {
