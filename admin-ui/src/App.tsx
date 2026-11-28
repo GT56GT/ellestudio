@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, get, signInWithTelegramApp, signOut, whenSignedOut } from "@/lib/api";
 import type { Me } from "@/lib/types";
-import { go, useRoute } from "@/app/router";
+import { go, replaceHash, useRoute } from "@/app/router";
 import { isTelegram, launchData, loadTelegram } from "@/lib/telegram";
 import { DesktopShell } from "@/app/DesktopShell";
 import { MobileShell } from "@/app/MobileShell";
@@ -50,7 +50,7 @@ export function App() {
         const launch = launchData();
         if (launch) {
           await loadTelegramWithin(TELEGRAM_WAIT_MS);
-          window.history.replaceState(null, "", `${window.location.pathname}#/`);
+          replaceHash("/");
           await signInWithTelegramApp(launch);
         }
         const me = await get<Me>("/api/me");
