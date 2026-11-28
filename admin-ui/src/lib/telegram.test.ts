@@ -48,9 +48,11 @@ describe("launchData / isTelegram", () => {
     expect(isTelegram()).toBe(true);
   });
 
-  it("is null and false outside Telegram", () => {
-    expect(launchData()).toBeNull();
-    expect(isTelegram()).toBe(false);
+  it("is null and false outside Telegram", async () => {
+    vi.resetModules();
+    const fresh = await import("./telegram");
+    expect(fresh.launchData()).toBeNull();
+    expect(fresh.isTelegram()).toBe(false);
   });
 });
 
@@ -122,5 +124,23 @@ describe("haptic", () => {
     expect(app.HapticFeedback.notificationOccurred).toHaveBeenCalledWith("success");
     expect(app.HapticFeedback.notificationOccurred).toHaveBeenCalledWith("error");
     expect(app.HapticFeedback.impactOccurred).toHaveBeenCalledWith("light");
+  });
+});
+
+describe("isTelegram is sticky", () => {
+  it("stays true after the launch hash is cleared", async () => {
+    vi.resetModules();
+    window.location.hash = "#tgWebAppData=a%3Db";
+    const fresh = await import("./telegram");
+    expect(fresh.isTelegram()).toBe(true);
+    window.location.hash = "";
+    expect(fresh.isTelegram()).toBe(true);
+  });
+
+  it("is true when the SDK already has initData", async () => {
+    vi.resetModules();
+    (window as unknown as { Telegram: unknown }).Telegram = { WebApp: { initData: "x" } };
+    const fresh = await import("./telegram");
+    expect(fresh.isTelegram()).toBe(true);
   });
 });

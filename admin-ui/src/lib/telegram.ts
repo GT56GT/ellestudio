@@ -21,6 +21,7 @@ interface TelegramMainButton extends TelegramButton {
 export interface TelegramWebApp {
   ready(): void;
   expand(): void;
+  initData?: string;
   colorScheme: "light" | "dark";
   themeParams: TelegramThemeParams;
   onEvent(event: string, fn: Handler): void;
@@ -48,9 +49,15 @@ export function launchData(): string | null {
   return new URLSearchParams(hash).get("tgWebAppData");
 }
 
+// Sticky: the launch hash is cleared after sign-in, but the page stays inside
+// Telegram for its whole life. Seeded at module load, re-checked until true.
+let inside = false;
+
 export function isTelegram(): boolean {
-  return launchData() !== null;
+  if (!inside) inside = launchData() !== null || !!window.Telegram?.WebApp?.initData;
+  return inside;
 }
+isTelegram();
 
 function webApp(): TelegramWebApp | null {
   return window.Telegram?.WebApp ?? null;
@@ -119,6 +126,13 @@ export function useMainButton(cfg: { text: string; onClick: () => void; enabled?
   latest.current = cfg?.onClick;
   useEffect(() => {
     const app = webApp();
+    if (!app || text === undefined) return;
+    app.MainButton.setText(text);
+    if (enabled) app.MainButton.enable();
+    else app.MainButton.disable();
+  }, [text, enabled]);
+  useEffect(() => {
+    const app = webApp();
     if (!app) return;
     if (!active) {
       app.MainButton.hide();
@@ -132,13 +146,6 @@ export function useMainButton(cfg: { text: string; onClick: () => void; enabled?
       app.MainButton.hide();
     };
   }, [active]);
-  useEffect(() => {
-    const app = webApp();
-    if (!app || text === undefined) return;
-    app.MainButton.setText(text);
-    if (enabled) app.MainButton.enable();
-    else app.MainButton.disable();
-  }, [text, enabled]);
 }
 
 export function haptic(kind: "success" | "error" | "light"): void {

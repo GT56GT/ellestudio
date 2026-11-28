@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiError, get, signInWithTelegramApp, signOut, whenSignedOut } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { go, useRoute } from "@/app/router";
-import { launchData } from "@/lib/telegram";
+import { launchData, loadTelegram } from "@/lib/telegram";
 import { Tally } from "./components/Tally";
 import { IconAudit, IconGroups, IconOverview, IconSessions, IconUsers, IconVoices, IconBroadcast, IconSettings, Logo } from "./components/Icons";
 import { Failed, Loading } from "./components/States";
@@ -44,6 +44,9 @@ export function App() {
       try {
         const launch = launchData();
         if (launch) {
+          // Telegram's script reads its version and theme from the hash, so
+          // let it initialise before the hash is cleared.
+          await loadTelegram();
           window.history.replaceState(null, "", `${window.location.pathname}#/`);
           await signInWithTelegramApp(launch);
         }
