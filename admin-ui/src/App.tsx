@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, get, signInWithTelegramApp, signOut, whenSignedOut } from "./api";
-import type { Me } from "./types";
-import { go, useRoute } from "./router";
+import { ApiError, get, signInWithTelegramApp, signOut, whenSignedOut } from "@/lib/api";
+import type { Me } from "@/lib/types";
+import { go, useRoute } from "@/app/router";
+import { launchData } from "@/lib/telegram";
 import { Tally } from "./components/Tally";
 import { IconAudit, IconGroups, IconOverview, IconSessions, IconUsers, IconVoices, IconBroadcast, IconSettings, Logo } from "./components/Icons";
 import { Failed, Loading } from "./components/States";
@@ -29,14 +30,6 @@ const pages = [
   { path: "/sessions", label: "Sessions", title: "Sessions", lede: "Where you're signed in to this panel.", icon: IconSessions },
 ];
 
-// telegramLaunch returns the Mini App's signed launch data when the panel
-// was opened from Ellie's /admin button (Telegram puts it in the URL hash).
-function telegramLaunch(): string | null {
-  const hash = window.location.hash.slice(1);
-  if (!hash.includes("tgWebAppData=")) return null;
-  return new URLSearchParams(hash).get("tgWebAppData");
-}
-
 export function App() {
   const route = useRoute();
   const [auth, setAuth] = useState<Auth>({ state: "checking" });
@@ -49,7 +42,7 @@ export function App() {
     let live = true;
     (async () => {
       try {
-        const launch = telegramLaunch();
+        const launch = launchData();
         if (launch) {
           window.history.replaceState(null, "", `${window.location.pathname}#/`);
           await signInWithTelegramApp(launch);

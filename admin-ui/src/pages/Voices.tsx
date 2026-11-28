@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
-import type { JobRow, VoiceRow } from "../types";
+import type { JobRow, VoiceRow } from "@/lib/types";
 import { useLoad } from "../components/useLoad";
 import { Failed, Loading } from "../components/States";
 import { ActionDialog, Flash } from "../components/ActionDialog";
-import { ago, n, shortDay } from "../format";
-import { go, type Route } from "../router";
+import { ago, n, shortDay } from "@/lib/format";
+import { go, type Route } from "@/app/router";
 
 interface VoicesPage {
   items: VoiceRow[];

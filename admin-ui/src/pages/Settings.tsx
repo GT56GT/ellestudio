@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import type { OverrideKey, Overrides, StatusLimits } from "../types";
+import type { OverrideKey, Overrides, StatusLimits } from "@/lib/types";
 import { useLoad } from "../components/useLoad";
 import { Failed, Loading } from "../components/States";
 import { ActionDialog, Flash } from "../components/ActionDialog";
-import { n } from "../format";
+import { n } from "@/lib/format";
 
 interface SettingsData {
   overrides: Overrides;

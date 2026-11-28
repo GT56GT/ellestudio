@@ -1,10 +1,10 @@
 import { useState } from "react";
-import type { UserDetail as Detail } from "../types";
+import type { UserDetail as Detail } from "@/lib/types";
 import { useLoad } from "../components/useLoad";
 import { Failed, Loading } from "../components/States";
 import { ActionDialog, Flash } from "../components/ActionDialog";
 import { Wave } from "../components/Wave";
-import { ago, dateTime, n, shortDay } from "../format";
+import { ago, dateTime, n, shortDay } from "@/lib/format";
 
 type Dialog = "bonus" | "reset" | "ban" | "unban" | null;
 

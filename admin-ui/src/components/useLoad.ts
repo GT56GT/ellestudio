@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, get } from "../api";
+import { ApiError, get } from "@/lib/api";
 
 // useLoad fetches path and refetches when it changes or every refresh ms.
 export function useLoad<T>(path: string, refresh = 0) {

@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { Session } from "../types";
-import { ApiError, post } from "../api";
+import type { Session } from "@/lib/types";
+import { ApiError, post } from "@/lib/api";
 import { useLoad } from "../components/useLoad";
 import { Failed, Loading } from "../components/States";
-import { ago, dateTime, device } from "../format";
+import { ago, dateTime, device } from "@/lib/format";
 
 export function Sessions({ onSignedOut }: { onSignedOut: () => void }) {
   const { data, error, reload } = useLoad<{ sessions: Session[] }>("/api/sessions");

@@ -1,10 +1,10 @@
 import { useState } from "react";
-import type { GroupRow, GroupSettings } from "../types";
+import type { GroupRow, GroupSettings } from "@/lib/types";
 import { useLoad } from "../components/useLoad";
 import { Failed, Loading } from "../components/States";
 import { ActionDialog, Flash } from "../components/ActionDialog";
-import { minutes, n, shortDay } from "../format";
-import { go, type Route } from "../router";
+import { minutes, n, shortDay } from "@/lib/format";
+import { go, type Route } from "@/app/router";
 
 interface GroupsPage {
   groups: GroupRow[];

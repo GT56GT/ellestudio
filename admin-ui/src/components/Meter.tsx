@@ -1,4 +1,4 @@
-import { n } from "../format";
+import { n } from "@/lib/format";
 
 const SEGMENTS = 40;
 

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import type { AuditEntry } from "../types";
-import { ApiError, get } from "../api";
+import type { AuditEntry } from "@/lib/types";
+import { ApiError, get } from "@/lib/api";
 import { Failed, Loading } from "../components/States";
-import { dateTime, device } from "../format";
+import { dateTime, device } from "@/lib/format";
 
 const methods: Record<string, string> = { login_widget: "in a browser", mini_app: "in Telegram" };
 

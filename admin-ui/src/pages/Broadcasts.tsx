@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import type { BroadcastRow } from "../types";
-import { ApiError, post } from "../api";
+import type { BroadcastRow } from "@/lib/types";
+import { ApiError, post } from "@/lib/api";
 import { useLoad } from "../components/useLoad";
 import { Failed, Loading } from "../components/States";
 import { ActionDialog, Flash } from "../components/ActionDialog";
-import { ago, n } from "../format";
+import { ago, n } from "@/lib/format";
 
 interface BroadcastsData {
   broadcasts: BroadcastRow[];

@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
-import type { UserRow } from "../types";
+import type { UserRow } from "@/lib/types";
 import { useLoad } from "../components/useLoad";
 import { Failed, Loading } from "../components/States";
-import { ago, n } from "../format";
-import { go, type Route } from "../router";
+import { ago, n } from "@/lib/format";
+import { go, type Route } from "@/app/router";
 
 interface UsersPage {
   users: UserRow[];

@@ -1,9 +1,9 @@
-import type { Overview as OverviewData } from "../types";
+import type { Overview as OverviewData } from "@/lib/types";
 import { useLoad } from "../components/useLoad";
 import { Failed, Loading } from "../components/States";
 import { Meter } from "../components/Meter";
 import { Wave } from "../components/Wave";
-import { minutes, n, until } from "../format";
+import { minutes, n, until } from "@/lib/format";
 
 function capText(v: number, unit: string) {
   return v > 0 ? `${n(v)} ${unit}` : `no ${unit.endsWith("transcribed") ? "transcription" : "character"} cap`;

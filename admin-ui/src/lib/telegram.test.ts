@@ -1,0 +1,126 @@
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { haptic, isTelegram, launchData, useBackButton, useMainButton } from "./telegram";
+
+type Handler = () => void;
+
+function fakeWebApp() {
+  const handlers = new Map<string, Handler>();
+  const button = () => ({
+    show: vi.fn(),
+    hide: vi.fn(),
+    enable: vi.fn(),
+    disable: vi.fn(),
+    setText: vi.fn(),
+    onClick: vi.fn((fn: Handler) => handlers.set("click", fn)),
+    offClick: vi.fn(),
+  });
+  return {
+    handlers,
+    BackButton: button(),
+    MainButton: button(),
+    HapticFeedback: { notificationOccurred: vi.fn(), impactOccurred: vi.fn() },
+    ready: vi.fn(),
+    expand: vi.fn(),
+    onEvent: vi.fn(),
+  };
+}
+
+function install() {
+  const app = fakeWebApp();
+  (window as unknown as { Telegram: unknown }).Telegram = { WebApp: app };
+  return app;
+}
+
+beforeEach(() => {
+  window.location.hash = "";
+});
+
+afterEach(() => {
+  delete (window as unknown as { Telegram?: unknown }).Telegram;
+  window.location.hash = "";
+});
+
+describe("launchData / isTelegram", () => {
+  it("returns the tgWebAppData hash param", () => {
+    window.location.hash = "#tgWebAppData=query_id%3DAA%26user%3D1&tgWebAppVersion=8";
+    expect(launchData()).toBe("query_id=AA&user=1");
+    expect(isTelegram()).toBe(true);
+  });
+
+  it("is null and false outside Telegram", () => {
+    expect(launchData()).toBeNull();
+    expect(isTelegram()).toBe(false);
+  });
+});
+
+describe("useBackButton", () => {
+  it("shows the button, calls the handler on click, hides on unmount", () => {
+    const app = install();
+    const fn = vi.fn();
+    const { unmount } = renderHook(() => useBackButton(fn));
+    expect(app.BackButton.show).toHaveBeenCalled();
+    const registered = app.BackButton.onClick.mock.calls[0][0] as Handler;
+    registered();
+    expect(fn).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(app.BackButton.offClick).toHaveBeenCalledWith(registered);
+    expect(app.BackButton.hide).toHaveBeenCalled();
+  });
+
+  it("hides the button when given null", () => {
+    const app = install();
+    renderHook(() => useBackButton(null));
+    expect(app.BackButton.hide).toHaveBeenCalled();
+    expect(app.BackButton.show).not.toHaveBeenCalled();
+  });
+
+  it("does nothing outside Telegram", () => {
+    expect(() => renderHook(() => useBackButton(() => {})).unmount()).not.toThrow();
+  });
+});
+
+describe("useMainButton", () => {
+  it("hides the button for null", () => {
+    const app = install();
+    renderHook(() => useMainButton(null));
+    expect(app.MainButton.hide).toHaveBeenCalled();
+    expect(app.MainButton.show).not.toHaveBeenCalled();
+  });
+
+  it("shows text, wires click, and follows enabled", () => {
+    const app = install();
+    const onClick = vi.fn();
+    const { rerender, unmount } = renderHook(
+      ({ enabled }) => useMainButton({ text: "Save", onClick, enabled }),
+      { initialProps: { enabled: true } },
+    );
+    expect(app.MainButton.setText).toHaveBeenCalledWith("Save");
+    expect(app.MainButton.show).toHaveBeenCalled();
+    expect(app.MainButton.enable).toHaveBeenCalled();
+    (app.MainButton.onClick.mock.calls[0][0] as Handler)();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    rerender({ enabled: false });
+    expect(app.MainButton.disable).toHaveBeenCalled();
+    unmount();
+    expect(app.MainButton.hide).toHaveBeenCalled();
+  });
+});
+
+describe("haptic", () => {
+  it("does nothing outside Telegram", () => {
+    expect(() => haptic("success")).not.toThrow();
+  });
+
+  it("maps kinds onto the Telegram feedback calls", () => {
+    const app = install();
+    act(() => {
+      haptic("success");
+      haptic("error");
+      haptic("light");
+    });
+    expect(app.HapticFeedback.notificationOccurred).toHaveBeenCalledWith("success");
+    expect(app.HapticFeedback.notificationOccurred).toHaveBeenCalledWith("error");
+    expect(app.HapticFeedback.impactOccurred).toHaveBeenCalledWith("light");
+  });
+});

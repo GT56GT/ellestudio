@@ -1,6 +1,6 @@
-import type { BotStatus } from "../types";
+import type { BotStatus } from "@/lib/types";
 import { useLoad } from "./useLoad";
-import { ago, until } from "../format";
+import { ago, until } from "@/lib/format";
 
 // Tally is the studio's on-air light: live, paused or offline.
 export function Tally() {

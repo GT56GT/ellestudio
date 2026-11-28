@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ApiError, post } from "../api";
+import { ApiError, post } from "@/lib/api";
 
 export interface ActionDialogProps<T> {
   title: string;

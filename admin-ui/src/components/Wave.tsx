@@ -1,4 +1,4 @@
-import { n, shortDay } from "../format";
+import { n, shortDay } from "@/lib/format";
 
 export interface WavePoint {
   day: string;
