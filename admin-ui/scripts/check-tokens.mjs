@@ -11,11 +11,6 @@ const root = resolve(process.argv[2] ?? join(fileURLToPath(import.meta.url), "..
 const checked = ["src/features/", "src/app/", "src/components/"];
 // Allowed to use raw values: the primitives, the stylesheet, chart internals.
 const allowed = [/^src\/components\/ui\//, /^src\/styles\//, /^src\/features\/[^/]+\/charts\//];
-// Legacy: src/pages/ and the old src/components/*.tsx are removed in Task 14 of the redesign,
-// so they are exempt until then. (src/pages/ is outside `checked`; the old components are listed here.)
-const legacyComponents = new Set([
-  "src/components/useLoad.ts",
-]);
 
 // Comments and string literals (' " `, template literals may span lines), in source order.
 const TOKEN = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g;
@@ -65,7 +60,7 @@ let failures = 0;
 for (const file of walk(join(root, "src"))) {
   const rel = relative(root, file).split(sep).join("/");
   if (!checked.some((c) => rel.startsWith(c))) continue;
-  if (allowed.some((a) => a.test(rel)) || legacyComponents.has(rel)) continue;
+  if (allowed.some((a) => a.test(rel))) continue;
   const text = readFileSync(file, "utf8");
   for (const { line, msg } of scan(text, file.endsWith(".css"))) {
     console.log(`${rel}:${line}: ${msg}`);

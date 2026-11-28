@@ -141,7 +141,8 @@ export interface AuditEntry {
   admin_id: number;
   action: string;
   target: string;
-  detail: Record<string, unknown>;
+  // The server stores `null` for an action with nothing to add (a sign-out, for one).
+  detail: Record<string, unknown> | null;
   ip: string;
 }
 

@@ -74,9 +74,32 @@ func TestPGSessionsAndAudit(t *testing.T) {
 	if err := s.Audit(ctx, AuditEntry{AdminID: admin, Action: "login", Detail: []byte(`{"method":"mini_app"}`), IP: "203.0.113.9"}); err != nil {
 		t.Fatal(err)
 	}
-	entries, err := s.AuditLog(ctx, 0, 50)
+	entries, err := s.AuditLog(ctx, 0, 50, "")
 	if err != nil || len(entries) == 0 || entries[0].Action != "login" {
 		t.Fatalf("audit log: %v %v", entries, err)
+	}
+
+	// The action filter is a SQL parameter, and paging works under it.
+	for _, a := range []string{"user_banned", "bonus_given", "user_banned"} {
+		if err := s.Audit(ctx, AuditEntry{AdminID: admin, Action: a, Detail: []byte(`{}`)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	banned, err := s.AuditLog(ctx, 0, 50, "user_banned")
+	if err != nil || len(banned) < 2 {
+		t.Fatalf("filtered audit log: %v %v", banned, err)
+	}
+	for _, e := range banned {
+		if e.Action != "user_banned" {
+			t.Fatalf("filter leaked %q", e.Action)
+		}
+	}
+	older, err := s.AuditLog(ctx, banned[0].ID, 50, "user_banned")
+	if err != nil || len(older) != len(banned)-1 || older[0].ID != banned[1].ID {
+		t.Fatalf("paged filter: %v %v", older, err)
+	}
+	if none, err := s.AuditLog(ctx, 0, 50, "no_such_action"); err != nil || len(none) != 0 {
+		t.Fatalf("unknown action: %v %v", none, err)
 	}
 }
 

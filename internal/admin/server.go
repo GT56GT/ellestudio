@@ -31,6 +31,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -474,9 +475,18 @@ func (s *Server) groups(w http.ResponseWriter, r *http.Request, _ authCtx) {
 	writeJSON(w, map[string]any{"groups": nonNil(rows), "total": total, "page": number, "page_size": pageSize})
 }
 
+// auditActionRE is what an action key looks like: lower-case words joined by
+// underscores. It is only a shape check; the value reaches SQL as a parameter.
+var auditActionRE = regexp.MustCompile(`^[a-z_]{1,64}$`)
+
 func (s *Server) auditLog(w http.ResponseWriter, r *http.Request, _ authCtx) {
 	before, _ := strconv.ParseInt(r.URL.Query().Get("before"), 10, 64)
-	entries, err := s.store.AuditLog(r.Context(), max(before, 0), pageSize)
+	action := r.URL.Query().Get("action")
+	if action != "" && !auditActionRE.MatchString(action) {
+		writeError(w, http.StatusBadRequest, "That isn't an action kind.")
+		return
+	}
+	entries, err := s.store.AuditLog(r.Context(), max(before, 0), pageSize, action)
 	if err != nil {
 		s.fail(w, "audit log", err)
 		return

@@ -21,6 +21,8 @@ vi.mock("@/lib/api", async () => {
   };
 });
 
+vi.mock("@/features/audit/AuditPage", () => ({ AuditPage: () => <p>Audit page</p> }));
+vi.mock("@/features/sessions/SessionsPage", () => ({ SessionsPage: () => <p>Sessions page</p> }));
 vi.mock("@/features/overview/OverviewPage", () => ({ OverviewPage: () => <p>Overview page</p> }));
 
 import { App } from "./App";
@@ -49,4 +51,14 @@ describe("unknown routes", () => {
     expect(screen.queryByText("Page not found")).toBeNull();
   });
 
+  it.each([
+    ["/audit", "Audit page"],
+    ["/audit?action=user_banned", "Audit page"],
+    ["/sessions", "Sessions page"],
+  ])("%s loads its screen on demand", async (hash, text) => {
+    window.location.hash = `#${hash}`;
+    renderApp();
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(screen.queryByText("Page not found")).toBeNull();
+  });
 });

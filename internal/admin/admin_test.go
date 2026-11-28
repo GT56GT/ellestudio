@@ -371,7 +371,18 @@ func (m *memStore) actions() []string {
 	return out
 }
 
-func (m *memStore) AuditLog(context.Context, int64, int) ([]AuditEntry, error) { return m.audit, nil }
+func (m *memStore) AuditLog(_ context.Context, before int64, limit int, action string) ([]AuditEntry, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []AuditEntry
+	for i := len(m.audit) - 1; i >= 0 && len(out) < limit; i-- { // newest first, like the database
+		e := m.audit[i]
+		if (before == 0 || e.ID < before) && (action == "" || e.Action == action) {
+			out = append(out, e)
+		}
+	}
+	return out, nil
+}
 func (m *memStore) BotStatus(context.Context, time.Time) (*store.Status, bool, error) {
 	return nil, false, nil
 }
@@ -537,6 +548,46 @@ func TestCookieWritesNeedSameOrigin(t *testing.T) {
 	}
 	if got := post("https://panel.example", "1"); got != 200 {
 		t.Errorf("from the panel: %d", got)
+	}
+}
+
+func TestAuditFilterByAction(t *testing.T) {
+	hs := newHarness(t)
+	c := hs.signIn(t, 42)
+	for _, a := range []string{"user_banned", "bonus_given", "user_banned", "login"} {
+		_ = hs.store.Audit(context.Background(), AuditEntry{AdminID: 42, Action: a, Detail: []byte(`{}`)})
+	}
+	call := func(query string) (int, []AuditEntry) {
+		r := httptest.NewRequest("GET", "/api/audit"+query, nil)
+		r.AddCookie(c)
+		w := hs.do(r)
+		var out struct {
+			Entries []AuditEntry `json:"entries"`
+		}
+		_ = json.Unmarshal(w.Body.Bytes(), &out)
+		return w.Code, out.Entries
+	}
+
+	code, got := call("?action=user_banned")
+	if code != http.StatusOK || len(got) != 2 {
+		t.Fatalf("filtered: %d %v", code, got)
+	}
+	for _, e := range got {
+		if e.Action != "user_banned" {
+			t.Errorf("filter leaked %q", e.Action)
+		}
+	}
+	// Paging still works under a filter: older than the newest ban is the other ban.
+	if _, older := call("?action=user_banned&before=" + strconv.FormatInt(got[0].ID, 10)); len(older) != 1 || older[0].Action != "user_banned" {
+		t.Errorf("paged filter: %v", older)
+	}
+	if _, all := call(""); len(all) != 5 { // the four above plus this sign-in
+		t.Errorf("no filter should return everything (5), got %d", len(all))
+	}
+	for _, bad := range []string{"?action=Bad", "?action=a%20b", "?action=x%3BDROP", "?action=" + strings.Repeat("a", 65), "?action=%27%20OR%201%3D1"} {
+		if code, _ := call(bad); code != http.StatusBadRequest {
+			t.Errorf("%s: status %d, want 400", bad, code)
+		}
 	}
 }
 

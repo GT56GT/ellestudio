@@ -67,11 +67,10 @@ describe("check-tokens", () => {
       expect(run(fixture(p, body).root).status).toBe(0);
     }
   });
-  it("exempts legacy code (src/pages and the old components) until Task 14", () => {
+  it("checks shared components outside ui/ too", () => {
     const body = `export const A = () => <div className="p-[13px]" style={{ top: 1 }} data-c="#abcdef" />;\n`;
-    for (const p of ["src/pages/A.tsx", "src/components/useLoad.ts"]) {
-      expect(run(fixture(p, body).root).status).toBe(0);
+    for (const p of ["src/components/NewThing.tsx", "src/app/Shell.tsx"]) {
+      expect(run(fixture(p, body).root).status).toBe(1);
     }
-    expect(run(fixture("src/components/NewThing.tsx", body).root).status).toBe(1);
   });
 });
