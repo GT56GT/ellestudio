@@ -33,6 +33,8 @@ export interface DataTableProps<T> {
   onRowClick?: (row: T) => void;
   /** Extra marks beside the primary cell, such as badges. */
   badges?: (row: T) => React.ReactNode;
+  /** Buttons for a row: the last cell of a table row, and a line at the foot of a card. */
+  actions?: (row: T) => React.ReactNode;
   className?: string;
 }
 
@@ -42,7 +44,7 @@ const align = { left: "text-left", right: "text-right" } as const;
  * A table on wide screens and stacked cards on a phone (spec 6.2). Cards never scroll sideways:
  * every value can shrink and is cut off or wrapped, with its full text in a tooltip.
  */
-export function DataTable<T>({ rows, columns, rowKey, label, stacked, onRowClick, badges, className }: DataTableProps<T>) {
+export function DataTable<T>({ rows, columns, rowKey, label, stacked, onRowClick, badges, actions, className }: DataTableProps<T>) {
   const primary = columns.find((c) => c.primary) ?? columns[0];
 
   if (stacked) {
@@ -65,6 +67,7 @@ export function DataTable<T>({ rows, columns, rowKey, label, stacked, onRowClick
                 </div>
               ))}
             </dl>
+            {actions && <div className="mt-4 flex flex-wrap items-center gap-2">{actions(row)}</div>}
           </li>
         ))}
       </ul>
@@ -81,6 +84,11 @@ export function DataTable<T>({ rows, columns, rowKey, label, stacked, onRowClick
                 {c.header}
               </th>
             ))}
+            {actions && (
+              <th scope="col" className="px-4 py-3 text-right font-label text-muted">
+                <span className="sr-only">Actions</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -102,6 +110,11 @@ export function DataTable<T>({ rows, columns, rowKey, label, stacked, onRowClick
                   )}
                 </td>
               ))}
+              {actions && (
+                <td className="px-4 py-3 align-middle">
+                  <span className="flex justify-end gap-2">{actions(row)}</span>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

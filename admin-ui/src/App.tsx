@@ -9,7 +9,6 @@ import { isKnownPath, navItem } from "@/app/nav";
 import { useShell } from "@/app/useShell";
 import { Page } from "@/components/Page";
 import { Failed, Loading } from "./components/States";
-import { Voices } from "./pages/Voices";
 import { Settings } from "./pages/Settings";
 import { Broadcasts } from "./pages/Broadcasts";
 import { Audit } from "./pages/Audit";
@@ -24,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 const UsersPage = lazy(() => import("@/features/users/UsersPage").then((m) => ({ default: m.UsersPage })));
 const UserPage = lazy(() => import("@/features/users/UserPage").then((m) => ({ default: m.UserPage })));
 const GroupsPage = lazy(() => import("@/features/groups/GroupsPage").then((m) => ({ default: m.GroupsPage })));
+const VoicesPage = lazy(() => import("@/features/voices/VoicesPage").then((m) => ({ default: m.VoicesPage })));
 
 // The page frame with its title shows at once while a screen's code arrives.
 function Pending({ title, lede, back }: { title: string; lede?: string; back?: { label: string; to: string } }) {
@@ -129,7 +129,9 @@ export function App() {
       <GroupsPage />
     </Suspense>
   ) : section === "/voices" ? (
-    <Voices route={route} />
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <VoicesPage />
+    </Suspense>
   ) : section === "/broadcasts" ? (
     <Broadcasts />
   ) : section === "/settings" ? (
@@ -143,8 +145,8 @@ export function App() {
   );
 
   // The old pages render inside the new shell until their redesigned screens land. Overview,
-  // Users, user detail and Groups draw their own <Page>, so those sit outside it.
-  const ownsPage = userMatch || section === "/" || section === "/users" || section === "/groups";
+  // Users, user detail, Groups and Voices draw their own <Page>, so those sit outside it.
+  const ownsPage = userMatch || section === "/" || section === "/users" || section === "/groups" || section === "/voices";
   return (
     <Shell adminName={adminName} onSignOut={doSignOut}>
       {ownsPage ? (
