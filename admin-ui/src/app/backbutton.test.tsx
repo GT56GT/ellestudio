@@ -1,0 +1,94 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/telegram", async () => ({
+  ...(await vi.importActual<typeof import("@/lib/telegram")>("@/lib/telegram")),
+  isTelegram: () => true,
+}));
+vi.mock("@/lib/api", () => ({ get: vi.fn().mockResolvedValue({ bot: null, bot_online: false }) }));
+
+import { MobileShell } from "./MobileShell";
+import { Page } from "@/components/Page";
+
+// A fake Telegram BackButton that keeps its real state: visible, and its click handlers.
+function fakeBackButton() {
+  const handlers = new Set<() => void>();
+  const bb = {
+    visible: false,
+    show: vi.fn(() => void (bb.visible = true)),
+    hide: vi.fn(() => void (bb.visible = false)),
+    onClick: vi.fn((fn: () => void) => void handlers.add(fn)),
+    offClick: vi.fn((fn: () => void) => void handlers.delete(fn)),
+    press: () => handlers.forEach((fn) => fn()),
+  };
+  (window as unknown as { Telegram: unknown }).Telegram = { WebApp: { BackButton: bb } };
+  return bb;
+}
+
+function app(back?: { label: string; to: string }) {
+  return (
+    <QueryClientProvider client={new QueryClient()}>
+      <MobileShell adminName="Ada" onSignOut={() => {}}>
+        <Page title="User 1" back={back}>
+          x
+        </Page>
+      </MobileShell>
+    </QueryClientProvider>
+  );
+}
+
+let bb: ReturnType<typeof fakeBackButton>;
+beforeEach(() => {
+  window.location.hash = "#/users/1";
+  bb = fakeBackButton();
+});
+afterEach(() => {
+  cleanup();
+  delete (window as unknown as { Telegram?: unknown }).Telegram;
+});
+
+describe("Telegram BackButton in the phone shell", () => {
+  it("is visible after the first mount of a page with back, and goes back", () => {
+    render(app({ label: "All users", to: "/users" }));
+    expect(bb.visible).toBe(true);
+    act(() => bb.press());
+    expect(window.location.hash).toBe("#/users");
+  });
+
+  it("stays hidden on a page without back", () => {
+    render(app());
+    expect(bb.visible).toBe(false);
+  });
+
+  it("is hidden again when the page loses its back", () => {
+    const { rerender } = render(app({ label: "All users", to: "/users" }));
+    expect(bb.visible).toBe(true);
+    rerender(app());
+    expect(bb.visible).toBe(false);
+  });
+
+  it("gives an open sheet priority, and restores the page's back when it closes", async () => {
+    render(app({ label: "All users", to: "/users" }));
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await screen.findByRole("dialog");
+    expect(bb.visible).toBe(true);
+    act(() => bb.press());
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(window.location.hash).toBe("#/users/1"); // closed the sheet, did not navigate
+    expect(bb.visible).toBe(true);
+    act(() => bb.press());
+    expect(window.location.hash).toBe("#/users");
+  });
+
+  it("an open sheet shows the button even on a page without back, and hides it on close", async () => {
+    render(app());
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await screen.findByRole("dialog");
+    expect(bb.visible).toBe(true);
+    act(() => bb.press());
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(bb.visible).toBe(false);
+  });
+});

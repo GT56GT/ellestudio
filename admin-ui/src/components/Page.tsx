@@ -1,13 +1,14 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { go } from "@/app/router";
 import { useShell } from "@/app/useShell";
 import { StatusPill } from "@/components/StatusPill";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { isTelegram, useBackButton } from "@/lib/telegram";
+import { isTelegram } from "@/lib/telegram";
 import { cn } from "@/lib/cn";
 
-// A sheet that is open owns Telegram's BackButton; the page's own back waits.
-export const BackOwner = createContext(false);
+// The phone shell is the one owner of Telegram's BackButton. A page only tells it where
+// "back" goes; the shell decides what the button does (an open sheet comes first).
+export const RegisterBack = createContext<(handler: (() => void) | null) => void>(() => {});
 
 export interface PageProps {
   title: string;
@@ -24,8 +25,12 @@ export interface PageProps {
 export function Page({ title, lede, actions, back, children }: PageProps) {
   const phone = useShell() === "mobile";
   const inTelegram = isTelegram();
-  const sheetOpen = useContext(BackOwner);
-  useBackButton(back && !sheetOpen ? () => go(back.to) : null);
+  const registerBack = useContext(RegisterBack);
+  const backTo = back?.to;
+  useEffect(() => {
+    registerBack(backTo ? () => go(backTo) : null);
+    return () => registerBack(null);
+  }, [registerBack, backTo]);
 
   return (
     <div className={cn("mx-auto w-full max-w-content", phone ? "flex flex-col gap-4" : "grid grid-cols-12 gap-6 p-6")}>

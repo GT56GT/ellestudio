@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Ellipsis, LogOut } from "lucide-react";
 import { go, useRoute } from "@/app/router";
 import { NAV, activeSection } from "@/app/nav";
 import type { ShellProps } from "@/app/DesktopShell";
-import { BackOwner } from "@/components/Page";
+import { RegisterBack } from "@/components/Page";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SmallFloatingDock } from "@/components/ui/small-floating-dock";
@@ -19,8 +19,11 @@ export function MobileShell({ onSignOut, children }: ShellProps) {
   const inDock = NAV.some((n) => n.dock && n.path === section);
   const telegram = isTelegram();
 
-  // An open sheet takes Telegram's BackButton: it closes the sheet.
-  useBackButton(more ? () => setMore(false) : null);
+  // The one owner of Telegram's BackButton: an open sheet comes first (it closes), then the
+  // page's own back, else hidden. Decided from state, so it doesn't depend on effect order.
+  const [pageBack, setPageBack] = useState<(() => void) | null>(null);
+  const registerBack = useCallback((h: (() => void) | null) => setPageBack(() => h), []);
+  useBackButton(more ? () => setMore(false) : pageBack);
 
   const items = [
     ...NAV.filter((n) => n.dock).map((n) => ({ id: n.path, label: n.label, icon: <n.icon className="size-5" aria-hidden />, action: () => go(n.path) })),
@@ -28,7 +31,7 @@ export function MobileShell({ onSignOut, children }: ShellProps) {
   ];
 
   return (
-    <BackOwner.Provider value={more}>
+    <RegisterBack.Provider value={registerBack}>
       <div className="min-h-dvh bg-page px-inset pb-dock pt-inset text-fg">
         <main>{children}</main>
         <SmallFloatingDock items={items} activeId={inDock ? section : "more"} />
@@ -71,6 +74,6 @@ export function MobileShell({ onSignOut, children }: ShellProps) {
           </SheetContent>
         </Sheet>
       </div>
-    </BackOwner.Provider>
+    </RegisterBack.Provider>
   );
 }
