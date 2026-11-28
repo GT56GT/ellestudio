@@ -8,7 +8,7 @@ import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTit
 import { ApiError, post } from "@/lib/api";
 import { haptic } from "@/lib/telegram";
 
-// Same contract as the legacy ActionDialog, plus `fields`.
+// A confirm dialog with an optional form: `fields` renders inside it.
 export interface ConfirmActionProps<T> {
   title: string;
   // What will happen, in plain words; shown above the form.

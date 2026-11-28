@@ -115,7 +115,7 @@ export function ExpandableDataRow<T>({ rows, columns, rowKey, label, stacked, ba
         <thead>
           <tr className="border-b border-line">
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={cn("whitespace-normal px-3 py-3 font-label text-muted", align[c.align ?? "left"])}>
+              <th key={c.key} scope="col" className={cn("px-3 py-3 font-label text-muted", align[c.align ?? "left"])}>
                 {c.header}
               </th>
             ))}
@@ -131,7 +131,7 @@ export function ExpandableDataRow<T>({ rows, columns, rowKey, label, stacked, ba
               <React.Fragment key={rowKey(row)}>
                 <tr className={cn("border-b border-line transition-colors duration-120", !isOpen && "last:border-b-0")}>
                   {columns.map((c) => (
-                    <td key={c.key} className={cn("whitespace-normal px-3 py-3 align-middle text-fg", align[c.align ?? "left"], c.cellClass)} title={c.title?.(row)}>
+                    <td key={c.key} className={cn("px-3 py-3 align-middle text-fg", align[c.align ?? "left"], c.cellClass)} title={c.title?.(row)}>
                       {c === primary ? (
                         <span className="flex min-w-0 items-center gap-2">
                           {c.cell(row)}

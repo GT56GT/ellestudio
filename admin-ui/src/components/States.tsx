@@ -2,8 +2,7 @@ import type { ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 
-// The shared loading, error and empty states. `Failed` and `Loading` keep the props the
-// legacy pages already use.
+// The shared loading, error and empty states.
 
 export function Failed({ message, retry }: { message: string; retry?: () => void }) {
   return (
