@@ -70,6 +70,18 @@ describe("AuditPage", () => {
     expect(screen.getAllByRole("time")).toHaveLength(2);
   });
 
+  it("shows the reason given for signing a device out, like any other entry", async () => {
+    serve([
+      entry(3, "sessions_revoked", { detail: { count: 2, reason: "Lost my laptop" } }),
+      entry(2, "session_revoked", { target: "bbbbbbbbbbbbbbbb", detail: { reason: "Not mine" } }),
+    ]);
+    show();
+    expect(await screen.findByText("Admin 42 signed out 2 other devices")).toBeTruthy();
+    expect(screen.getByText("Reason: Lost my laptop")).toBeTruthy();
+    expect(screen.getByText("Admin 42 signed out a device")).toBeTruthy();
+    expect(screen.getByText("Reason: Not mine")).toBeTruthy();
+  });
+
   it("asks for the newest entries first, with no filter and no cursor", async () => {
     serve([entry(1, "login")]);
     show();

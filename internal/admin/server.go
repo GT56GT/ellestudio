@@ -26,6 +26,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"io"
 	"io/fs"
 	"log/slog"
 	"net"
@@ -503,6 +504,23 @@ func (s *Server) sessions(w http.ResponseWriter, r *http.Request, a authCtx) {
 	writeJSON(w, map[string]any{"sessions": nonNil(list)})
 }
 
+// optionalReason reads the {"reason": "..."} the panel sends with a sign-out. It is not required:
+// no body, or one that isn't JSON, gives "". The text is trimmed and cut to 300 characters, the
+// same limit as every other action's reason.
+func optionalReason(r *http.Request) string {
+	var in struct {
+		Reason string `json:"reason"`
+	}
+	if r.Body == nil || json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in) != nil {
+		return ""
+	}
+	reason := strings.TrimSpace(in.Reason)
+	if rs := []rune(reason); len(rs) > 300 {
+		reason = string(rs[:300])
+	}
+	return reason
+}
+
 func (s *Server) revokeSession(w http.ResponseWriter, r *http.Request, a authCtx) {
 	id := r.PathValue("id")
 	if len(id) != 16 {
@@ -518,7 +536,11 @@ func (s *Server) revokeSession(w http.ResponseWriter, r *http.Request, a authCtx
 		writeError(w, http.StatusNotFound, "That session has already ended.")
 		return
 	}
-	s.audit(r, a.session.AdminID, "session_revoked", id, nil)
+	var detail map[string]string
+	if reason := optionalReason(r); reason != "" {
+		detail = map[string]string{"reason": reason}
+	}
+	s.audit(r, a.session.AdminID, "session_revoked", id, detail)
 	if id == sessionID(a.hash) {
 		s.clearCookie(w)
 	}
@@ -531,7 +553,11 @@ func (s *Server) revokeOthers(w http.ResponseWriter, r *http.Request, a authCtx)
 		s.fail(w, "revoke sessions", err)
 		return
 	}
-	s.audit(r, a.session.AdminID, "sessions_revoked", "others", map[string]int{"count": n})
+	detail := map[string]any{"count": n}
+	if reason := optionalReason(r); reason != "" {
+		detail["reason"] = reason
+	}
+	s.audit(r, a.session.AdminID, "sessions_revoked", "others", detail)
 	writeJSON(w, map[string]any{"revoked": n})
 }
 

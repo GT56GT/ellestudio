@@ -591,6 +591,88 @@ func TestAuditFilterByAction(t *testing.T) {
 	}
 }
 
+// auditDetail returns the detail of the newest audit entry with this action.
+func (m *memStore) auditDetail(t *testing.T, action string) map[string]any {
+	t.Helper()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for i := len(m.audit) - 1; i >= 0; i-- {
+		if m.audit[i].Action == action {
+			var d map[string]any
+			_ = json.Unmarshal(m.audit[i].Detail, &d) // "null" leaves d nil
+			return d
+		}
+	}
+	t.Fatalf("no %s entry", action)
+	return nil
+}
+
+func TestSessionRevokeRecordsTheReason(t *testing.T) {
+	hs := newHarness(t)
+	post := func(c *http.Cookie, path, body string) int {
+		var rd io.Reader
+		if body != "" {
+			rd = strings.NewReader(body)
+		}
+		r := httptest.NewRequest("POST", path, rd)
+		r.AddCookie(c)
+		r.Header.Set("X-Ellie-Admin", "1")
+		return hs.do(r).Code
+	}
+	other := func(c *http.Cookie) string {
+		r := httptest.NewRequest("GET", "/api/sessions", nil)
+		r.AddCookie(c)
+		var out struct{ Sessions []Session }
+		_ = json.Unmarshal(hs.do(r).Body.Bytes(), &out)
+		for _, s := range out.Sessions {
+			if !s.Current {
+				return s.ID
+			}
+		}
+		t.Fatal("no other session")
+		return ""
+	}
+
+	// One device, with a reason (trimmed).
+	hs.signIn(t, 42)
+	c := hs.signIn(t, 42)
+	if code := post(c, "/api/sessions/"+other(c)+"/revoke", `{"reason":"  Lost my laptop  "}`); code != http.StatusNoContent {
+		t.Fatalf("revoke one: %d", code)
+	}
+	if d := hs.store.auditDetail(t, "session_revoked"); d["reason"] != "Lost my laptop" {
+		t.Errorf("session_revoked detail = %v", d)
+	}
+	// One device, no body: still works, and the entry has no reason.
+	hs.signIn(t, 42)
+	if code := post(c, "/api/sessions/"+other(c)+"/revoke", ""); code != http.StatusNoContent {
+		t.Fatalf("revoke one without a body: %d", code)
+	}
+	if d := hs.store.auditDetail(t, "session_revoked"); d["reason"] != nil {
+		t.Errorf("no body but detail = %v", d)
+	}
+
+	// All others, with a reason longer than 300 characters (cut) .
+	hs.signIn(t, 42)
+	long := strings.Repeat("é", 400)
+	if code := post(c, "/api/sessions/revoke-others", `{"reason":"`+long+`"}`); code != http.StatusOK {
+		t.Fatalf("revoke others: %d", code)
+	}
+	d := hs.store.auditDetail(t, "sessions_revoked")
+	if got, _ := d["reason"].(string); got != strings.Repeat("é", 300) || d["count"] != float64(1) {
+		t.Errorf("sessions_revoked detail = count %v, reason %d chars", d["count"], len([]rune(got)))
+	}
+	// All others, no body, and a body that isn't JSON: both succeed without a reason.
+	for _, body := range []string{"", "not json"} {
+		hs.signIn(t, 42)
+		if code := post(c, "/api/sessions/revoke-others", body); code != http.StatusOK {
+			t.Fatalf("revoke others with body %q: %d", body, code)
+		}
+		if d := hs.store.auditDetail(t, "sessions_revoked"); d["reason"] != nil || d["count"] != float64(1) {
+			t.Errorf("body %q: detail = %v", body, d)
+		}
+	}
+}
+
 func TestSessionsEnd(t *testing.T) {
 	hs := newHarness(t)
 	c := hs.signIn(t, 42)
