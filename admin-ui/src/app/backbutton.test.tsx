@@ -13,7 +13,7 @@ vi.mock("@/lib/api", () => ({
   ApiError: class extends Error {},
 }));
 
-import { MobileShell } from "./MobileShell";
+import { Shell } from "./Shell";
 import { Page } from "@/components/Page";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { useState } from "react";
@@ -36,11 +36,11 @@ function fakeBackButton() {
 function app(back?: { label: string; to: string }) {
   return (
     <QueryClientProvider client={new QueryClient()}>
-      <MobileShell adminName="Ada" onSignOut={() => {}}>
+      <Shell adminName="Ada" onSignOut={() => {}}>
         <Page title="User 1" back={back}>
           x
         </Page>
-      </MobileShell>
+      </Shell>
     </QueryClientProvider>
   );
 }
@@ -59,11 +59,11 @@ function Confirming() {
 function confirmApp(back?: { label: string; to: string }) {
   return (
     <QueryClientProvider client={new QueryClient()}>
-      <MobileShell adminName="Ada" onSignOut={() => {}}>
+      <Shell adminName="Ada" onSignOut={() => {}}>
         <Page title="User 1" back={back}>
           <Confirming />
         </Page>
-      </MobileShell>
+      </Shell>
     </QueryClientProvider>
   );
 }
@@ -143,5 +143,12 @@ describe("Telegram BackButton in the phone shell", () => {
     act(() => bb.press());
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(bb.visible).toBe(false);
+  });
+
+  it("uses the phone chrome inside Telegram even on a wide window", () => {
+    Object.defineProperty(window, "innerWidth", { value: 1400, configurable: true });
+    render(app());
+    expect(screen.getByRole("button", { name: "More" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Collapse sidebar" })).toBeNull();
   });
 });

@@ -3,10 +3,8 @@ import { ApiError, get, signInWithTelegramApp, signOut, whenSignedOut } from "@/
 import type { Me } from "@/lib/types";
 import { go, replaceHash, useRoute } from "@/app/router";
 import { isTelegram, launchData, loadTelegram } from "@/lib/telegram";
-import { DesktopShell } from "@/app/DesktopShell";
-import { MobileShell } from "@/app/MobileShell";
+import { Shell } from "@/app/Shell";
 import { isKnownPath, navItem } from "@/app/nav";
-import { useShell } from "@/app/useShell";
 import { Page } from "@/components/Page";
 import { Failed, Loading } from "./components/States";
 import { NotFound } from "@/components/ui/not-found";
@@ -51,7 +49,6 @@ type Auth = { state: "checking" } | { state: "out"; error: string | null } | { s
 
 export function App() {
   const route = useRoute();
-  const shell = useShell();
   const [auth, setAuth] = useState<Auth>({ state: "checking" });
   const [botUsername, setBotUsername] = useState("");
 
@@ -91,7 +88,6 @@ export function App() {
   if (auth.state === "broken") return <AuthFrame><Failed message={auth.message} retry={() => window.location.reload()} /></AuthFrame>;
   if (auth.state === "out") return <SignIn botUsername={botUsername} error={route.params.get("error") ?? auth.error} />;
 
-  const Shell = shell === "mobile" ? MobileShell : DesktopShell;
   const adminName = auth.me.admin.name || `Admin ${auth.me.admin.id}`;
 
   const doSignOut = async () => {
