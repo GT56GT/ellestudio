@@ -563,7 +563,9 @@ func (s *Server) revokeOthers(w http.ResponseWriter, r *http.Request, a authCtx)
 
 // ---------------------------------------------------------------- UI
 
-// ui serves the built app, falling back to index.html so deep links work.
+// ui serves the built app, falling back to index.html so deep links work. A missing file under
+// assets/ is a 404 instead: after a deploy an open tab asks for chunks the new build doesn't
+// have, and index.html under a hashed asset name would break its import and could be cached.
 func (s *Server) ui() http.Handler {
 	if s.cfg.UI == nil {
 		return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -578,6 +580,11 @@ func (s *Server) ui() http.Handler {
 			return
 		}
 		if _, err := fs.Stat(s.cfg.UI, name); err != nil {
+			if strings.HasPrefix(name, "assets/") {
+				w.Header().Set("Cache-Control", "no-store")
+				http.NotFound(w, r)
+				return
+			}
 			s.serveIndex(w, r)
 			return
 		}

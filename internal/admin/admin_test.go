@@ -742,6 +742,32 @@ func TestSecurityHeadersAndUI(t *testing.T) {
 	}
 }
 
+// After a deploy an open tab asks for chunk names the new build no longer has. Those must be a
+// plain 404, never index.html as text/html (the dynamic import would choke on it, and a cache
+// could keep the HTML under the asset's immutable name). App routes still get index.html.
+func TestMissingAssetIs404NotIndex(t *testing.T) {
+	hs := newHarness(t)
+	w := hs.do(httptest.NewRequest("GET", "/assets/UsersPage-0ld0ld.js", nil))
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("missing asset: %d", w.Code)
+	}
+	if strings.Contains(w.Body.String(), "panel") || strings.HasPrefix(w.Header().Get("Content-Type"), "text/html") {
+		t.Errorf("missing asset served the app: %q %q", w.Header().Get("Content-Type"), w.Body)
+	}
+	if cc := w.Header().Get("Cache-Control"); strings.Contains(cc, "immutable") || cc != "no-store" {
+		t.Errorf("missing asset Cache-Control = %q, want no-store", cc)
+	}
+	for _, path := range []string{"/users/7", "/settings", "/assetsx/y.js"} {
+		w := hs.do(httptest.NewRequest("GET", path, nil))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "panel") {
+			t.Errorf("%s: %d %q, want index.html", path, w.Code, w.Body)
+		}
+	}
+	if w := hs.do(httptest.NewRequest("GET", "/assets/app.js", nil)); w.Code != 200 || w.Body.String() != "js" {
+		t.Errorf("existing asset: %d %q", w.Code, w.Body)
+	}
+}
+
 func TestClientIPIgnoresSpoofableHeaders(t *testing.T) {
 	r := httptest.NewRequest("GET", "/", nil)
 	r.RemoteAddr = "10.0.0.5:1234"
