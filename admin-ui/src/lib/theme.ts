@@ -44,16 +44,20 @@ function luminance(color: string): number | null {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-export function themeFromTelegram(p: TelegramThemeParams, scheme: Scheme): Record<string, string> {
+// The page is always the darker of bg_color and secondary_bg_color, the surface the lighter, in
+// both schemes, as in the browser palette (slate-950 under slate-900, slate-50 under white).
+// Android, Desktop and Web already send secondary_bg_color darker in dark mode; iOS dark sends
+// bg_color #000000 with a lighter secondary, so the two swap there. The scheme is not consulted.
+// Confirm on real clients in the manual Telegram run.
+export function themeFromTelegram(p: TelegramThemeParams, _scheme: Scheme): Record<string, string> {
   let bg = p.bg_color;
   let secondary = p.secondary_bg_color;
 
-  // iOS swap guard: Telegram sometimes reports the two backgrounds the wrong way round
-  // for the active scheme (dark: page must not be lighter than the surface).
   if (bg && secondary) {
     const lb = luminance(bg);
     const ls = luminance(secondary);
-    if (lb !== null && ls !== null && (scheme === "dark" ? lb > ls : lb < ls)) {
+    // The page (secondary) would be lighter than the surface (bg): swap them.
+    if (lb !== null && ls !== null && ls > lb) {
       [bg, secondary] = [secondary, bg];
     }
   }

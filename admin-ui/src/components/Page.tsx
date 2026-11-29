@@ -21,8 +21,9 @@ export interface PageProps {
 }
 
 // Page is the header and the grid every screen renders into (spec 6.2): 12 columns with 24 px
-// gaps on desktop, one column on a phone. Inside Telegram the title belongs to Telegram's
-// header, so only the status pill shows.
+// gaps on desktop, one column on a phone. Telegram's WebApp API can colour its header but not
+// title it, so inside Telegram the page keeps a compact title of its own (text-lg) beside the
+// status pill; the lede and the breadcrumb stay out (Telegram's BackButton goes back).
 export function Page({ title, lede, actions, back, children }: PageProps) {
   const phone = useShell() === "mobile";
   const inTelegram = isTelegram();
@@ -38,7 +39,7 @@ export function Page({ title, lede, actions, back, children }: PageProps) {
       <header className={cn("flex items-start justify-between gap-4", !phone && "col-span-12")}>
         <div className="min-w-0">
           {back && !inTelegram && <Breadcrumb className="-ml-2" items={[{ label: back.label, href: `#${back.to}` }, { label: title }]} />}
-          <h1 className={cn("wrap-anywhere text-xl font-title text-fg", inTelegram && "sr-only")}>{title}</h1>
+          <h1 className={cn("wrap-anywhere font-title text-fg", inTelegram ? "text-lg" : "text-xl")}>{title}</h1>
           {lede && !inTelegram && <p className="text-base text-muted">{lede}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-3">

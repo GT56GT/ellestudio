@@ -115,7 +115,7 @@ export function VoicesPage() {
           href={`#/users/${v.owner_id}`}
           title={String(v.owner_id)}
           className={cn(
-            "text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand",
+            "text-accent underline-offset-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-brand",
             phone ? "inline-flex min-h-11 items-center" : "inline-flex min-h-6 items-center",
           )}
         >
@@ -156,7 +156,7 @@ export function VoicesPage() {
               setDraft("");
               show({ owner: "" });
             }}
-            className="h-11 shrink-0 rounded-sm px-3 text-base text-accent underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="h-11 shrink-0 rounded-sm px-3 text-base text-accent underline outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
           >
             Show everyone's
           </button>
@@ -199,7 +199,7 @@ export function VoicesPage() {
                     type="button"
                     aria-label={`Delete ${label(v)}`}
                     onClick={() => setTarget(v)}
-                    className="inline-flex h-11 shrink-0 items-center justify-center rounded-sm border border-input px-3 text-base font-label text-danger outline-none hover:bg-danger-tint focus-visible:ring-2 focus-visible:ring-brand"
+                    className="inline-flex h-11 shrink-0 items-center justify-center rounded-sm border border-input px-3 text-base font-label text-danger outline-hidden hover:bg-danger-tint focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     Delete
                   </button>

@@ -70,7 +70,7 @@ function Announcement({ b, phone, onCancel }: { b: BroadcastRow; phone: boolean;
             type="button"
             aria-expanded={full}
             onClick={() => setFull(!full)}
-            className="inline-flex min-h-11 items-center rounded-sm text-sm font-label text-accent underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex min-h-11 items-center rounded-sm text-sm font-label text-accent underline outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
           >
             {full ? "Show less" : "Show full text"}
           </button>
@@ -98,7 +98,7 @@ function Announcement({ b, phone, onCancel }: { b: BroadcastRow; phone: boolean;
             type="button"
             aria-label={`Cancel announcement: ${clip(b.text)}`}
             onClick={onCancel}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-sm border border-input px-3 text-base font-label text-danger outline-none hover:bg-danger-tint focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-sm border border-input px-3 text-base font-label text-danger outline-hidden hover:bg-danger-tint focus-visible:ring-2 focus-visible:ring-brand"
           >
             Cancel
           </button>

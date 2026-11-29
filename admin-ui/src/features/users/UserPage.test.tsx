@@ -91,6 +91,7 @@ describe("UserPage", () => {
     await loaded();
     expect(screen.getByRole("heading", { name: "User 42" })).toBeTruthy();
     const fact = (k: string) => screen.getByText(k).closest("div")!.textContent;
+    expect(fact("User ID")).toBe("User ID42");
     expect(fact("Read today")).toContain("800 characters");
     expect(fact("Transcribed today")).toContain("2 min");
     expect(fact("Readings, all time")).toContain("120");
@@ -203,6 +204,7 @@ describe("UserPage", () => {
     const confirm = within(dialog).getByRole("button", { name: "Give characters" });
     expect(confirm).toHaveProperty("disabled", true);
     expect(confirm.getAttribute("title")).toBe("Enter 1 to 100,000");
+    expect(within(dialog).getByText("Enter 1 to 100,000")).toBeTruthy(); // visible on touch too
   });
 
   it("resets today's allowance", async () => {
@@ -269,13 +271,17 @@ describe("UserPage", () => {
     expect(document.querySelector('[class*="overflow-x"]')).toBeNull();
   });
 
-  it("in Telegram, where the lede is hidden, still shows last active and when they joined", async () => {
+  it("in Telegram, where the lede is hidden, still shows whose page it is, last active and when they joined", async () => {
     inTelegram = true;
     serve();
     show();
     await loaded();
     expect(screen.queryByText(/Uses the private chat since/)).toBeNull();
     const fact = (k: string) => screen.getByText(k).closest("div")!.textContent;
+    // Whose page this is stays visible: the title and the ID in the facts.
+    const title = screen.getByRole("heading", { level: 1, name: "User 42" });
+    expect(title.className).not.toContain("sr-only");
+    expect(fact("User ID")).toBe("User ID42");
     expect(fact("Last active")).toContain("1 h ago");
     expect(fact("Private chat")).toMatch(/Since (1 Oct|Oct 1)/);
     cleanup();

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ChevronRight, Ellipsis } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -35,6 +35,8 @@ export function Breadcrumb({
   const listRef = React.useRef<HTMLOListElement>(null);
   const [expanded, setExpanded] = React.useState(false);
   const [hover, setHover] = React.useState<number | null>(null);
+  // Reduced motion: revealed crumbs appear in place, with no slide or fade.
+  const reduce = useReducedMotion();
 
   const canCollapse = items.length > maxItems;
   const tail = Math.max(1, maxItems - 2); // items kept at the end while collapsed
@@ -61,7 +63,7 @@ export function Breadcrumb({
   );
 
   const linkBase =
-    "relative flex h-11 items-center gap-1 rounded-sm px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand";
+    "relative flex h-11 items-center gap-1 rounded-sm px-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-brand";
 
   return (
     <nav aria-label="Breadcrumb" className={className} {...props}>
@@ -81,7 +83,7 @@ export function Breadcrumb({
                   type="button"
                   aria-label="Show hidden pages"
                   onClick={() => setExpanded(true)}
-                  className="grid h-11 w-11 place-items-center rounded-sm outline-none transition-colors hover:bg-page hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
+                  className="grid h-11 w-11 place-items-center rounded-sm outline-hidden transition-colors hover:bg-page hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <Ellipsis className="size-4" />
                 </button>
@@ -103,9 +105,9 @@ export function Breadcrumb({
             <motion.li
               key={entry}
               layout="position"
-              initial={revealed ? { opacity: 0, x: -6 } : false}
+              initial={revealed && !reduce ? { opacity: 0, x: -6 } : false}
               animate={{ opacity: 1, x: 0 }}
-              transition={spring}
+              transition={reduce ? { duration: 0 } : spring}
               className="flex items-center gap-0.5"
             >
               {!first && sep}

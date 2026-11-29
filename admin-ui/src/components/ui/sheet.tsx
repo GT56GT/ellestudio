@@ -241,7 +241,7 @@ export function SheetContent({
             aria-describedby={hasDesc ? descId : undefined}
             tabIndex={-1}
             className={cn(
-              "absolute flex flex-col overflow-hidden border-line bg-surface text-fg shadow-overlay outline-none",
+              "absolute flex flex-col overflow-hidden border-line bg-surface text-fg shadow-overlay outline-hidden",
               cfg.pos,
               className
             )}
@@ -273,7 +273,7 @@ export function SheetContent({
                 type="button"
                 aria-label="Close"
                 onClick={() => setOpen(false)}
-                className="absolute right-2 top-2 grid size-11 place-items-center rounded-sm text-muted outline-none transition hover:bg-page hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
+                className="absolute right-2 top-2 grid size-11 place-items-center rounded-sm text-muted outline-hidden transition hover:bg-page hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <X className="size-4" />
               </button>

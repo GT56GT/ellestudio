@@ -13,7 +13,7 @@ export function Failed({ message, retry }: { message: string; retry?: () => void
           <button
             type="button"
             onClick={retry}
-            className="h-11 rounded-sm px-3 text-sm font-label underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="h-11 rounded-sm px-3 text-sm font-label underline outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
           >
             Try again
           </button>

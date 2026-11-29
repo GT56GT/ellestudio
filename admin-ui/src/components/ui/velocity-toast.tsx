@@ -88,7 +88,7 @@ export function VelocityToast({
               type="button"
               aria-label="Dismiss notification"
               onClick={() => onDismiss?.()}
-              className="grid size-11 shrink-0 place-items-center rounded-sm text-muted outline-none transition hover:bg-page hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
+              className="grid size-11 shrink-0 place-items-center rounded-sm text-muted outline-hidden transition hover:bg-page hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
             >
               <X aria-hidden className="size-4" />
             </button>

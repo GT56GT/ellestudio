@@ -82,7 +82,7 @@ export function StatCard({ label, value, trend, trendLabels, previous, goodWhen 
       onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
       onKeyDown={onKey}
       onBlur={() => setActive(null)}
-      className={cn("min-w-0 touch-pan-y select-none overflow-hidden rounded-lg border border-line bg-surface pt-4 outline-none focus-visible:ring-2 focus-visible:ring-brand", className)}
+      className={cn("min-w-0 touch-pan-y select-none overflow-hidden rounded-lg border border-line bg-surface pt-4 outline-hidden focus-visible:ring-2 focus-visible:ring-brand", className)}
     >
       <div className="flex items-start justify-between gap-3 px-4">
         <p className="min-h-9 text-sm text-muted">{label}</p>

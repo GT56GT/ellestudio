@@ -1,7 +1,7 @@
 import { CirclePause, OctagonAlert } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-const button = "inline-flex h-11 shrink-0 items-center justify-center rounded-sm px-4 text-base font-label outline-none focus-visible:ring-2 focus-visible:ring-brand";
+const button = "inline-flex h-11 shrink-0 items-center justify-center rounded-sm px-4 text-base font-label outline-hidden focus-visible:ring-2 focus-visible:ring-brand";
 
 // The emergency switch. It stands apart from the limits: pausing needs no Save, and saving the
 // limits never changes it. While paused the card is tinted and says so in words and an icon,

@@ -139,7 +139,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={discard}
-            className="inline-flex h-11 items-center justify-center rounded-sm border border-input px-4 text-base font-label text-fg outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex h-11 items-center justify-center rounded-sm border border-input px-4 text-base font-label text-fg outline-hidden hover:bg-page focus-visible:ring-2 focus-visible:ring-brand"
           >
             Discard changes
           </button>
@@ -149,7 +149,7 @@ export function SettingsPage() {
             type="button"
             disabled={!dirty}
             onClick={() => open("save")}
-            className="inline-flex h-11 items-center justify-center rounded-sm bg-action px-4 text-base font-label text-on-action outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
+            className="inline-flex h-11 items-center justify-center rounded-sm bg-action px-4 text-base font-label text-on-action outline-hidden focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
           >
             Save limits
           </button>

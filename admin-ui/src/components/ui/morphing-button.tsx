@@ -60,7 +60,7 @@ export function MorphingButton({
       transition={t}
       disabled={disabled || status === "loading"}
       className={cn(
-        "relative inline-flex h-11 min-w-32 items-center justify-center overflow-hidden rounded-sm border px-4 text-base font-label outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50",
+        "relative inline-flex h-11 min-w-32 items-center justify-center overflow-hidden rounded-sm border px-4 text-base font-label outline-hidden focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50",
         variants[variant],
         className,
       )}

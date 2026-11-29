@@ -69,7 +69,7 @@ export function Stepper({ steps, current, onStepChange, label = "Progress", clas
               <button
                 type="button"
                 onClick={() => onStepChange(i)}
-                className="flex min-h-11 items-center gap-2 rounded-sm px-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="flex min-h-11 items-center gap-2 rounded-sm px-1 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
               >
                 {body}
               </button>

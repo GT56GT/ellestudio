@@ -67,6 +67,25 @@ for (const file of walk(join(root, "src"))) {
     failures++;
   }
 }
+// Forced colours: `outline-none` removes the outline that forced-colours mode would show in
+// place of our box-shadow focus rings. Tailwind v4's `outline-hidden` keeps it there. Every
+// file under src/ counts, the vendored primitives too.
+const OUTLINE_NONE = /(?<![\w-])outline-none(?![\w-])/;
+for (const file of walk(join(root, "src"))) {
+  if (!/\.(tsx?|jsx?)$/.test(file)) continue;
+  const rel = relative(root, file).split(sep).join("/");
+  const text = readFileSync(file, "utf8");
+  for (const m of text.matchAll(TOKEN)) {
+    const tok = m[0];
+    if (tok.startsWith("//") || tok.startsWith("/*")) continue;
+    const at = tok.search(OUTLINE_NONE);
+    if (at >= 0) {
+      console.log(`${rel}:${lineOf(text, m.index + at)}: outline-none (use outline-hidden, so forced colours keeps a focus outline)`);
+      failures++;
+    }
+  }
+}
+
 if (failures) {
   console.log(`\n${failures} token violation(s)`);
   process.exit(1);

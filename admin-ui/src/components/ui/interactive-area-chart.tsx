@@ -92,7 +92,7 @@ export function InteractiveAreaChart({ data, series, height = 260, formatValue =
           aria-label={`${ariaLabel}. Use the left and right arrow keys to read each day.`}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
-          className="block touch-pan-y select-none overflow-visible rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="block touch-pan-y select-none overflow-visible rounded-sm outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
         >
           <defs>
             <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="0" y2="1" className={CHART_TEXT[toneOf(0)]}>

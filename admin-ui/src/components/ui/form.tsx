@@ -38,7 +38,7 @@ export function Input({ className, invalid, ...props }: InputProps) {
     <input
       aria-invalid={invalid || undefined}
       className={cn(
-        "block h-11 w-full min-w-0 rounded-sm border bg-surface px-3 text-base text-fg outline-none transition-colors duration-200 placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 motion-reduce:transition-none",
+        "block h-11 w-full min-w-0 rounded-sm border bg-surface px-3 text-base text-fg outline-hidden transition-colors duration-200 placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 motion-reduce:transition-none",
         invalid ? "border-danger" : "border-input",
         className,
       )}

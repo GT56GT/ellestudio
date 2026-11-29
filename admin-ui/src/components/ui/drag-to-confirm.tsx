@@ -158,7 +158,7 @@ export function DragToConfirm({
           onKeyUp={(e: React.KeyboardEvent) => e.key === "Enter" && cancelHold()}
           onBlur={cancelHold}
           className={cn(
-            "relative z-20 grid shrink-0 touch-none place-items-center rounded-full border outline-none focus-visible:ring-2 focus-visible:ring-brand",
+            "relative z-20 grid shrink-0 touch-none place-items-center rounded-full border outline-hidden focus-visible:ring-2 focus-visible:ring-brand",
             confirmed ? (danger ? "border-danger bg-danger text-page" : "border-fg bg-fg text-page") : "border-input bg-surface",
             disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing",
           )}
@@ -175,7 +175,7 @@ export function DragToConfirm({
       </span>
       <button
         type="button"
-        className="sr-only focus:not-sr-only focus:mt-2 focus:flex focus:h-11 focus:w-full focus:items-center focus:justify-center focus:rounded-sm focus:border focus:border-input focus:bg-surface focus:text-sm focus:font-label focus:text-fg focus:outline-none focus:ring-2 focus:ring-brand"
+        className="sr-only focus:not-sr-only focus:mt-2 focus:flex focus:h-11 focus:w-full focus:items-center focus:justify-center focus:rounded-sm focus:border focus:border-input focus:bg-surface focus:text-sm focus:font-label focus:text-fg focus:outline-hidden focus:ring-2 focus:ring-brand"
         disabled={disabled || confirmed} onClick={() => fire(false)}
       >
         {srLabel}

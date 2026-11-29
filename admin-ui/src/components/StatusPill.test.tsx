@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BotStatus } from "@/lib/types";
 
@@ -24,9 +25,10 @@ function bot(extra: Partial<BotStatus> = {}): BotStatus {
   };
 }
 
+let client: QueryClient;
 function show(payload: { bot: BotStatus | null; bot_online: boolean }) {
   api.get.mockResolvedValue(payload);
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <StatusPill />
@@ -80,5 +82,42 @@ describe("StatusPill", () => {
       </QueryClientProvider>,
     );
     expect(screen.getByText("Checking")).toBeTruthy();
+  });
+
+  it("says it can't check when /api/status fails before any answer, not Checking forever", async () => {
+    api.get.mockRejectedValue(new Error("Can't reach the panel."));
+    const c = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={c}>
+        <StatusPill />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Can't check")).toBeTruthy();
+    expect(screen.queryByText("Checking")).toBeNull();
+  });
+
+  it("stops saying Live when a later check fails, and says why when opened", async () => {
+    show({ bot: bot(), bot_online: true });
+    expect(await screen.findByText("Live")).toBeTruthy();
+    api.get.mockRejectedValue(new Error("Can't reach the panel."));
+    await act(() => client.refetchQueries({ queryKey: ["status"] }));
+    expect(await screen.findByText("Can't check")).toBeTruthy();
+    expect(screen.queryByText("Live")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /Can't check/ }));
+    expect(await screen.findByText(/Can't reach the panel\./)).toBeTruthy();
+  });
+
+  it("goes back to the bot's state once a check succeeds again", async () => {
+    api.get.mockRejectedValue(new Error("down"));
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <StatusPill />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Can't check")).toBeTruthy();
+    api.get.mockResolvedValue({ bot: bot(), bot_online: true });
+    await act(() => client.refetchQueries({ queryKey: ["status"] }));
+    expect(await screen.findByText("Live")).toBeTruthy();
   });
 });

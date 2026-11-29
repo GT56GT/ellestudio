@@ -13,7 +13,7 @@ import { ago, dateTime, device } from "@/lib/format";
 import type { Session } from "@/lib/types";
 import { SESSIONS_KEY, useSessions } from "./useSessions";
 
-const button = "inline-flex h-11 shrink-0 items-center justify-center rounded-sm border border-input px-4 text-base font-label outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50";
+const button = "inline-flex h-11 shrink-0 items-center justify-center rounded-sm border border-input px-4 text-base font-label outline-hidden focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50";
 
 type Target = { kind: "others" } | { kind: "one"; session: Session };
 

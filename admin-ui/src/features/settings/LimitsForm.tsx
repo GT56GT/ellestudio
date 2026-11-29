@@ -55,7 +55,7 @@ function LimitField({
               type="button"
               aria-label={`Use default for ${field.label}`}
               onClick={() => onChange(field.key, "")}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-sm px-2 text-sm font-label text-accent underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-sm px-2 text-sm font-label text-accent underline outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
             >
               Use default
             </button>

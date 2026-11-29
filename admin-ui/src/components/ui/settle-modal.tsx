@@ -101,7 +101,7 @@ export function SettleModal({
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 4 }}
             transition={{ duration: reduce ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-fg shadow-overlay outline-none",
+              "relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-fg shadow-overlay outline-hidden",
               className,
             )}
           >
@@ -109,7 +109,7 @@ export function SettleModal({
               type="button"
               aria-label="Close"
               onClick={onClose}
-              className="absolute right-2 top-2 grid size-11 place-items-center rounded-sm text-muted outline-none transition hover:bg-page hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
+              className="absolute right-2 top-2 grid size-11 place-items-center rounded-sm text-muted outline-hidden transition hover:bg-page hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
             >
               <X aria-hidden className="size-4" />
             </button>

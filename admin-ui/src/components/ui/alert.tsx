@@ -58,7 +58,7 @@ export function Alert({ tone = "neutral", icon, dismissible, onDismiss, action, 
                 type="button"
                 aria-label="Dismiss"
                 onClick={() => setVisible(false)}
-                className="-m-3 grid size-11 shrink-0 place-items-center rounded-sm outline-none transition hover:bg-page/50 focus-visible:ring-2 focus-visible:ring-brand"
+                className="-m-3 grid size-11 shrink-0 place-items-center rounded-sm outline-hidden transition hover:bg-page/50 focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <X aria-hidden className="size-4" />
               </button>

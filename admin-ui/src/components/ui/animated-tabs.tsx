@@ -75,7 +75,7 @@ export function AnimatedTabs({ tabs, activeTab, defaultTab, onChange, label, cla
               onClick={() => select(tab.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "relative inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-3 text-sm font-label outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none sm:flex-none sm:px-5",
+                "relative inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-3 text-sm font-label outline-hidden transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none sm:flex-none sm:px-5",
                 on ? "text-fg" : "text-muted hover:text-fg",
               )}
             >
@@ -98,7 +98,7 @@ export function AnimatedTabs({ tabs, activeTab, defaultTab, onChange, label, cla
         })}
       </div>
       {active && (
-        <div key={active.id} role="tabpanel" id={`${uid}-panel-${active.id}`} aria-labelledby={`${uid}-tab-${active.id}`} tabIndex={-1} className="outline-none">
+        <div key={active.id} role="tabpanel" id={`${uid}-panel-${active.id}`} aria-labelledby={`${uid}-tab-${active.id}`} tabIndex={-1} className="outline-hidden">
           {active.content}
         </div>
       )}

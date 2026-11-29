@@ -69,7 +69,7 @@ export function SplitButton({ label, onClick, options, menuLabel = "More actions
     e.preventDefault();
   };
 
-  const half = "inline-flex h-11 items-center justify-center bg-action text-base font-label text-on-action outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50";
+  const half = "inline-flex h-11 items-center justify-center bg-action text-base font-label text-on-action outline-hidden focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50";
   return (
     <div ref={root} className={cn("relative flex w-full", className)}>
       <button type="button" disabled={disabled} onClick={onClick} className={cn(half, "min-w-0 flex-1 rounded-l-sm px-4")}>
@@ -114,7 +114,7 @@ export function SplitButton({ label, onClick, options, menuLabel = "More actions
                   o.onSelect();
                 }}
                 className={cn(
-                  "flex min-h-11 w-full items-center rounded-sm px-3 text-left text-base outline-none focus-visible:bg-page focus-visible:ring-2 focus-visible:ring-brand",
+                  "flex min-h-11 w-full items-center rounded-sm px-3 text-left text-base outline-hidden focus-visible:bg-page focus-visible:ring-2 focus-visible:ring-brand",
                   o.danger ? "text-destructive" : "text-fg",
                   o.disabled ? "cursor-not-allowed opacity-50" : "hover:bg-page",
                 )}

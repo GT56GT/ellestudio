@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CircleHelp, Pause, Radio, WifiOff, type LucideIcon } from "lucide-react";
+import { CircleHelp, CloudOff, Pause, Radio, WifiOff, type LucideIcon } from "lucide-react";
 import { get } from "@/lib/api";
 import { ago, until } from "@/lib/format";
 import type { BotStatus } from "@/lib/types";
@@ -41,13 +41,24 @@ const toneClass: Record<Tone, string> = {
   muted: "text-muted",
 };
 
-// StatusPill is the bot's on-air light, in the header of every page.
+// StatusPill is the bot's on-air light, in the header of every page. When the panel can't ask
+// (the last check failed, whether or not an earlier one worked) it says so instead of showing an
+// old answer: never Live on stale data, never Checking forever.
 export function StatusPill() {
-  const { data } = useQuery({
+  const { data, isError, error } = useQuery({
     queryKey: ["status"],
     queryFn: () => get<StatusResponse>("/api/status"),
     refetchInterval: 15_000,
   });
+  if (isError) {
+    return (
+      <DynamicIsland
+        label="Can't check"
+        detail={<span className="block max-w-64 whitespace-normal">{`The panel couldn't check on Ellie: ${error.message} It tries again every 15 seconds.`}</span>}
+        leading={<CloudOff className="size-4 text-muted" aria-hidden />}
+      />
+    );
+  }
   if (!data) return <DynamicIsland label="Checking" leading={<Radio className="size-4 text-muted" aria-hidden />} />;
   const s = describe(data);
   const Icon = s.icon;

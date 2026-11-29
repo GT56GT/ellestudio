@@ -5,8 +5,8 @@ describe("themeFromTelegram", () => {
   it("maps every param to its role variable (page <- secondary, surface <- section ?? bg)", () => {
     const vars = themeFromTelegram(
       {
-        bg_color: "#111111",
-        secondary_bg_color: "#222222",
+        bg_color: "#222222",
+        secondary_bg_color: "#111111",
         section_bg_color: "#333333",
         text_color: "#eeeeee",
         hint_color: "#aaaaaa",
@@ -20,7 +20,7 @@ describe("themeFromTelegram", () => {
       "dark",
     );
     expect(vars).toEqual({
-      "--tg-bg": "#222222",
+      "--tg-bg": "#111111",
       "--tg-surface": "#333333",
       "--tg-text": "#eeeeee",
       "--tg-hint": "#aaaaaa",
@@ -32,46 +32,67 @@ describe("themeFromTelegram", () => {
   });
 
   it("falls back to bg_color for the surface when there is no section colour", () => {
-    expect(themeFromTelegram({ bg_color: "#101010", secondary_bg_color: "#202020" }, "dark")).toEqual({
-      "--tg-bg": "#202020",
-      "--tg-surface": "#101010",
+    expect(themeFromTelegram({ bg_color: "#202020", secondary_bg_color: "#101010" }, "dark")).toEqual({
+      "--tg-bg": "#101010",
+      "--tg-surface": "#202020",
     });
   });
 
-  it("returns nothing when Telegram supplies nothing", () => {
+  // Realistic param sets. The rule: the page is the darker of bg_color and secondary_bg_color in
+  // both schemes, as in the browser palette (slate-950 under slate-900, slate-50 under white).
+  // The values per platform are approximate; the manual Telegram run confirms them.
+  describe("page is the darker background, surface the lighter", () => {
+    it("Telegram Android dark: secondary is already darker, so nothing swaps", () => {
+      const p = { bg_color: "#212d3b", secondary_bg_color: "#151e27", section_bg_color: "#1d2733" };
+      expect(themeFromTelegram(p, "dark")).toEqual({ "--tg-bg": "#151e27", "--tg-surface": "#1d2733" });
+      const { section_bg_color: _drop, ...noSection } = p;
+      expect(themeFromTelegram(noSection, "dark")).toEqual({ "--tg-bg": "#151e27", "--tg-surface": "#212d3b" });
+    });
+
+    it("iOS dark: bg is black and secondary lighter, so they swap and black is the page", () => {
+      expect(themeFromTelegram({ bg_color: "#000000", secondary_bg_color: "#1c1c1d" }, "dark")).toEqual({
+        "--tg-bg": "#000000",
+        "--tg-surface": "#1c1c1d",
+      });
+      expect(
+        themeFromTelegram({ bg_color: "#000000", secondary_bg_color: "#1c1c1d", section_bg_color: "#2c2c2e" }, "dark"),
+      ).toEqual({ "--tg-bg": "#000000", "--tg-surface": "#2c2c2e" });
+    });
+
+    it("Desktop dark: the darker of the two is the page", () => {
+      expect(themeFromTelegram({ bg_color: "#17212b", secondary_bg_color: "#0e1621" }, "dark")).toEqual({
+        "--tg-bg": "#0e1621",
+        "--tg-surface": "#17212b",
+      });
+    });
+
+    it("light: grey page under white surface, and swapped back when reported the other way", () => {
+      expect(
+        themeFromTelegram({ bg_color: "#ffffff", secondary_bg_color: "#efeff4", section_bg_color: "#ffffff" }, "light"),
+      ).toEqual({ "--tg-bg": "#efeff4", "--tg-surface": "#ffffff" });
+      expect(themeFromTelegram({ bg_color: "#f0f0f0", secondary_bg_color: "#ffffff" }, "light")).toEqual({
+        "--tg-bg": "#f0f0f0",
+        "--tg-surface": "#ffffff",
+      });
+    });
+
+    it("the rule does not depend on the scheme Telegram names", () => {
+      const p = { bg_color: "#000000", secondary_bg_color: "#1c1c1d" };
+      expect(themeFromTelegram(p, "light")).toEqual(themeFromTelegram(p, "dark"));
+    });
+  });
+
+  it("returns nothing when Telegram supplies no params at all", () => {
     expect(themeFromTelegram({}, "light")).toEqual({});
     expect(themeFromTelegram({}, "dark")).toEqual({});
   });
 
-  it("swaps bg and secondary on a dark scheme when bg is the lighter one (iOS)", () => {
-    const vars = themeFromTelegram({ bg_color: "#ffffff", secondary_bg_color: "#000000" }, "dark");
-    expect(vars["--tg-bg"]).toBe("#ffffff");
-    expect(vars["--tg-surface"]).toBe("#000000");
-  });
-
-  it("swaps bg and secondary on a light scheme when bg is the darker one", () => {
-    const vars = themeFromTelegram({ bg_color: "#000000", secondary_bg_color: "#ffffff" }, "light");
-    expect(vars["--tg-bg"]).toBe("#000000");
-    expect(vars["--tg-surface"]).toBe("#ffffff");
-  });
-
-  it("swaps bg and secondary but still prefers section_bg_color for the surface", () => {
-    const vars = themeFromTelegram(
-      { bg_color: "#ffffff", secondary_bg_color: "#000000", section_bg_color: "#222222" },
-      "dark",
-    );
-    expect(vars["--tg-bg"]).toBe("#ffffff");
-    expect(vars["--tg-surface"]).toBe("#222222");
-  });
-
-  it("keeps the colours when they already fit the scheme", () => {
-    expect(themeFromTelegram({ bg_color: "#ffffff", secondary_bg_color: "#f0f0f0" }, "light")).toEqual({
-      "--tg-bg": "#f0f0f0",
-      "--tg-surface": "#ffffff",
-    });
-    expect(themeFromTelegram({ bg_color: "#000000", secondary_bg_color: "#1a1a1a" }, "dark")).toEqual({
-      "--tg-bg": "#1a1a1a",
-      "--tg-surface": "#000000",
+  it("with partial params: maps what is there and swaps nothing", () => {
+    expect(themeFromTelegram({ bg_color: "#000000" }, "dark")).toEqual({ "--tg-surface": "#000000" });
+    expect(themeFromTelegram({ secondary_bg_color: "#ffffff" }, "dark")).toEqual({ "--tg-bg": "#ffffff" });
+    expect(themeFromTelegram({ text_color: "#ffffff", button_color: "#2481cc" }, "dark")).toEqual({
+      "--tg-text": "#ffffff",
+      "--tg-button": "#2481cc",
     });
   });
 

@@ -28,12 +28,12 @@ type Told = { notified?: boolean; notify_error?: string };
 
 const told = (out: Told) => (out.notified ? " They were told in Telegram." : out.notify_error ? ` ${out.notify_error}` : "");
 
-const field = "block w-full rounded-sm border border-input bg-surface px-3 text-base text-fg outline-none focus-visible:ring-2 focus-visible:ring-brand";
+const field = "block w-full rounded-sm border border-input bg-surface px-3 text-base text-fg outline-hidden focus-visible:ring-2 focus-visible:ring-brand";
 
 function Notify({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex min-h-11 items-center gap-3 text-base text-fg">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 accent-brand outline-none focus-visible:ring-2 focus-visible:ring-brand" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 accent-brand outline-hidden focus-visible:ring-2 focus-visible:ring-brand" />
       Tell them in Telegram
     </label>
   );
@@ -113,7 +113,7 @@ function BanDialog({ u, onClose, onDone }: DialogProps) {
         <legend className="mb-1 text-sm font-label">How long</legend>
         {banLengths.map((b) => (
           <label key={b.days} className="flex min-h-11 items-center gap-3 text-base text-fg">
-            <input type="radio" name="days" checked={days === b.days} onChange={() => setDays(b.days)} className="size-5 accent-brand outline-none focus-visible:ring-2 focus-visible:ring-brand" />
+            <input type="radio" name="days" checked={days === b.days} onChange={() => setDays(b.days)} className="size-5 accent-brand outline-hidden focus-visible:ring-2 focus-visible:ring-brand" />
             {b.label}
           </label>
         ))}
@@ -163,7 +163,7 @@ function Fact({ label, value, href }: { label: string; value: string; href?: str
         {href ? (
           <a
             href={href}
-            className={cn("text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand", phone ? "inline-flex min-h-11 min-w-11 items-center" : "inline-flex min-h-6 min-w-6 items-center")}
+            className={cn("text-accent underline-offset-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-brand", phone ? "inline-flex min-h-11 min-w-11 items-center" : "inline-flex min-h-6 min-w-6 items-center")}
           >
             {value}
           </a>
@@ -275,7 +275,7 @@ export function UserPage({ id, adminIds }: { id: string; adminIds: number[] }) {
               <button
                 type="button"
                 onClick={() => setDialog("unban")}
-                className="h-11 shrink-0 rounded-sm bg-surface px-4 text-base font-label text-fg outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="h-11 shrink-0 rounded-sm bg-surface px-4 text-base font-label text-fg outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
               >
                 Lift ban
               </button>
@@ -288,6 +288,7 @@ export function UserPage({ id, adminIds }: { id: string; adminIds: number[] }) {
             </Card>
             <Card title="Facts" className={span("lg:col-span-8 lg:col-start-1 lg:row-start-1")}>
               <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+                <Fact label="User ID" value={String(u.id)} />
                 <Fact label="Last active" value={ago(u.updated_at)} />
                 <Fact label="Private chat" value={u.joined ? (u.joined_at ? `Since ${shortDay(u.joined_at.slice(0, 10))}` : "Joined") : "Groups only"} />
                 <Fact label="Read today" value={`${n(u.today_chars)} characters`} />

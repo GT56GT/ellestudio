@@ -93,7 +93,7 @@ export function CommandMenu({ isOpen, onClose, items, extra, placeholder = "Type
                 }}
                 onKeyDown={onKeyDown}
                 placeholder={placeholder}
-                className="h-12 w-full bg-transparent text-base text-fg outline-none placeholder:text-muted"
+                className="h-12 w-full bg-transparent text-base text-fg outline-hidden placeholder:text-muted"
               />
               <kbd className="rounded-sm border border-line px-1 font-sans text-xs text-muted">Esc</kbd>
             </div>

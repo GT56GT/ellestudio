@@ -21,7 +21,7 @@ const audiences: { value: Audience; label: string }[] = [
 
 
 const button =
-  "inline-flex h-11 items-center justify-center rounded-sm px-4 text-base font-label outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50";
+  "inline-flex h-11 items-center justify-center rounded-sm px-4 text-base font-label outline-hidden focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50";
 const primary = `${button} bg-action text-on-action`;
 const secondary = `${button} border border-input text-fg hover:bg-page`;
 
@@ -136,7 +136,7 @@ export function Composer({ sizes, blocked, onSent, onDismissed }: ComposerProps)
           placeholder="What's new? Plain text; links work."
           aria-describedby={`${countId} ${over > 0 ? overId : ""}`}
           aria-invalid={over > 0}
-          className="block w-full resize-y rounded-sm border border-input bg-surface px-3 py-2 text-base text-fg placeholder:text-muted outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="block w-full resize-y rounded-sm border border-input bg-surface px-3 py-2 text-base text-fg placeholder:text-muted outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
         />
         <p id={countId} className={cn("text-sm tabular-nums", over > 0 ? "text-danger" : "text-muted")}>
           {n(length)} of {n(MAX)} characters
@@ -156,7 +156,7 @@ export function Composer({ sizes, blocked, onSent, onDismissed }: ComposerProps)
               name="audience"
               checked={audience === a.value}
               onChange={() => setAudience(a.value)}
-              className="size-5 shrink-0 accent-brand outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="size-5 shrink-0 accent-brand outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
             />
             <span className="min-w-0 wrap-anywhere">
               {a.label} <span className="tabular-nums text-muted">({n(sizes[a.value])})</span>

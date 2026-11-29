@@ -81,7 +81,7 @@ export function RecoveryLedger({ entries, label, className }: RecoveryLedgerProp
                       aria-controls={isOpen ? panelId : undefined}
                       aria-label={`${isOpen ? "Hide" : "Show"} changes: ${e.title}`}
                       onClick={() => toggle(e.id)}
-                      className="-ml-3 mt-2 inline-flex h-11 items-center gap-1 rounded-sm px-3 text-base font-label text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
+                      className="-ml-3 mt-2 inline-flex h-11 items-center gap-1 rounded-sm px-3 text-base font-label text-accent outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       <ChevronRight aria-hidden className={cn("size-4 transition-transform duration-200 motion-reduce:transition-none", isOpen && "rotate-90")} />
                       {isOpen ? "Hide changes" : "Show changes"}

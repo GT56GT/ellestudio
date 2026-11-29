@@ -83,7 +83,7 @@ export function SpringSelect({ options, value, onChange, label, className }: Spr
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => (open ? close() : show())}
-        className="flex h-11 w-full items-center gap-2 rounded-sm border border-input bg-surface px-3 text-left text-base text-fg outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        className="flex h-11 w-full items-center gap-2 rounded-sm border border-input bg-surface px-3 text-left text-base text-fg outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
       >
         <span className="shrink-0 text-muted">{label}</span>
         <span className="min-w-0 flex-1 truncate font-label">{current.label}</span>
@@ -102,7 +102,7 @@ export function SpringSelect({ options, value, onChange, label, className }: Spr
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={reduce ? { duration: 0 } : spring}
-            className="absolute right-0 z-30 mt-1 w-max min-w-full max-w-80 rounded-lg border border-line bg-surface p-1 shadow-overlay outline-none"
+            className="absolute right-0 z-30 mt-1 w-max min-w-full max-w-80 rounded-lg border border-line bg-surface p-1 shadow-overlay outline-hidden"
           >
             {options.map((o, i) => (
               <li

@@ -60,7 +60,7 @@ export function StretchSwitch({ checked, onChange, label, description, disabled,
         onPointerCancel={() => setPressed(false)}
         onPointerLeave={() => setPressed(false)}
         onClick={() => onChange(!checked)}
-        className="relative inline-flex h-11 w-12 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed"
+        className="relative inline-flex h-11 w-12 shrink-0 items-center justify-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed"
       >
         <span
           aria-hidden

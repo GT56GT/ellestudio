@@ -41,7 +41,7 @@ export function NotFound({
           <button
             type="button"
             onClick={onAction}
-            className="mt-3 h-11 rounded-lg bg-action px-5 text-base font-label text-on-action outline-none transition-opacity duration-120 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand"
+            className="mt-3 h-11 rounded-lg bg-action px-5 text-base font-label text-on-action outline-hidden transition-opacity duration-120 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand"
           >
             {actionLabel}
           </button>

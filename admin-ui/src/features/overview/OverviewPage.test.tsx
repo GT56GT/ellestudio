@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BotStatus, Day, Overview } from "@/lib/types";
@@ -72,8 +72,9 @@ function serve(o: Overview) {
   api.get.mockImplementation(async (path: string) => (path === "/api/overview" ? o : { bot: o.bot, bot_online: o.bot_online }));
 }
 
+let client: QueryClient;
 function show() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <OverviewPage />
@@ -182,6 +183,21 @@ describe("OverviewPage", () => {
     serve(overview());
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("24,180")).toBeTruthy();
+  });
+
+  it("says so above the last numbers when a background refresh fails", async () => {
+    serve(overview());
+    show();
+    expect(await screen.findByText("24,180")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    api.get.mockRejectedValue(new Error("Can't reach the panel."));
+    await act(() => client.refetchQueries({ queryKey: ["overview"] }));
+    expect(await screen.findByText("Can't reach the panel.")).toBeTruthy();
+    expect(screen.getByText("24,180")).toBeTruthy(); // the old figures stay, marked by the error
+    serve(overview({ studio_chars: 25_000 }));
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("25,000")).toBeTruthy();
+    expect(screen.queryByText("Can't reach the panel.")).toBeNull();
   });
 
   it("offers pull to refresh on a phone only, and it refetches", async () => {

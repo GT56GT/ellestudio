@@ -51,7 +51,7 @@ export function SmallFloatingDock({ items, activeId, label = "Main", className }
             whileTap={reduce ? undefined : { scale: 0.95 }}
             transition={motionTransitions.springSnappy}
             className={cn(
-              "relative flex min-h-14 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-full text-xs outline-none transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-brand",
+              "relative flex min-h-14 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-full text-xs outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-brand",
               item.disabled && "opacity-40",
               active ? "font-label text-accent" : "text-muted",
             )}

@@ -82,7 +82,7 @@ export function Sidebar({ items, activeId, onActiveChange, header, footer, colla
                   aria-label={collapsed ? item.label : undefined}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex h-11 w-full items-center gap-3 rounded-sm px-3 text-base outline-none transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-brand",
+                    "relative flex h-11 w-full items-center gap-3 rounded-sm px-3 text-base outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-brand",
                     active ? "font-label text-fg" : "text-muted hover:bg-page hover:text-fg",
                   )}
                 >
@@ -107,7 +107,7 @@ export function Sidebar({ items, activeId, onActiveChange, header, footer, colla
                   type="button"
                   onClick={toggle}
                   aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                  className="flex h-11 w-full items-center gap-3 rounded-sm px-3 text-base text-muted outline-none transition-colors duration-120 hover:bg-page hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
+                  className="flex h-11 w-full items-center gap-3 rounded-sm px-3 text-base text-muted outline-hidden transition-colors duration-120 hover:bg-page hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <span className="grid size-6 shrink-0 place-items-center">
                     <PanelLeft className="size-5" />

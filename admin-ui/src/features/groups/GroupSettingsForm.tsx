@@ -16,7 +16,7 @@ const switches: { key: "paused" | "admins_only" | "no_speak" | "no_transcribe"; 
   { key: "no_transcribe", label: "Turn off transcription" },
 ];
 
-const input = "block h-11 w-full rounded-sm border border-input bg-surface px-3 text-base text-fg outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand";
+const input = "block h-11 w-full rounded-sm border border-input bg-surface px-3 text-base text-fg outline-hidden placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand";
 
 function NumberField({ label, hint, max, value, onChange }: { label: string; hint: string; max: number; value: number; onChange: (v: number) => void }) {
   const id = useId();
@@ -80,7 +80,7 @@ export function GroupSettingsForm({ group, name, onSaved }: { group: GroupRow; n
         <button
           type="button"
           onClick={() => setSaving(true)}
-          className="inline-flex h-11 items-center justify-center rounded-sm bg-action px-4 text-base font-label text-on-action outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="inline-flex h-11 items-center justify-center rounded-sm bg-action px-4 text-base font-label text-on-action outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
         >
           Save settings
         </button>

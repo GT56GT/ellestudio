@@ -140,8 +140,13 @@ never colour-only: always icon + word.
 Theme selection: browser follows `prefers-color-scheme` with a manual
 override (`data-theme`), as today. Inside Telegram, `data-tg` is set and
 Telegram's `colorScheme` picks light/dark ramps for the roles Telegram does
-not supply. iOS swap guard: if `colorScheme` is dark and `bg_color` is
-lighter than `secondary_bg_color` (or the reverse for light), swap them.
+not supply. Swap guard (corrected in the final fix wave): the page is the
+darker of `bg_color` and `secondary_bg_color` and the surface the lighter,
+in both schemes, as in the browser palette. If `secondary_bg_color` is
+lighter than `bg_color` (iOS dark sends `bg_color` `#000000`), swap them;
+Android, Desktop and Web dark already send the darker one as secondary and
+are left alone. This must be confirmed on real clients (iOS dark, Android or
+Desktop dark, and a light theme) in the manual Telegram run (§9).
 
 ### 5.3 Type
 
@@ -195,9 +200,11 @@ figures.
 
 Header on every page: title + one-line lede on the left; status pill
 (`dynamic-island`, replacing today's tally) on the right. Inside Telegram
-the title moves into Telegram's header area: our header shows only the
-status pill, and Telegram's BackButton replaces the "← All users" link on
-detail pages.
+(corrected in the final fix wave): Telegram's WebApp API can set the header's
+colour but not its text, so our header keeps a compact visible title
+(`text-lg`) beside the status pill; the lede is hidden, and Telegram's
+BackButton replaces the "← All users" link on detail pages. The user page
+also lists the user's ID in its facts grid, so it is clear whose page it is.
 
 ### 6.2 Grid rules
 
@@ -294,7 +301,9 @@ unchanged in substance.
   Sessions, Sign-in; (3) QA.
 - QA before switch-over: ux-ui-audit probes at 375 × 812 and 1440 × 900 in
   both themes; keyboard pass; manual run inside Telegram on iOS, Android and
-  Desktop (by the user); all Go and front-end tests green in CI.
+  Desktop (by the user), which also confirms the §5.2 swap guard against each
+  client's real `themeParams` (page darker than cards in dark and light); all
+  Go and front-end tests green in CI.
 - Switch-over: merge, deploy bot then panel, as today.
 
 ## 10. Decided by the user

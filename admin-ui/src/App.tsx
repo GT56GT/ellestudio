@@ -5,6 +5,7 @@ import { go, replaceHash, useRoute } from "@/app/router";
 import { isTelegram, launchData, loadTelegram } from "@/lib/telegram";
 import { Shell } from "@/app/Shell";
 import { isKnownPath, navItem } from "@/app/nav";
+import { UpdateBoundary } from "@/app/UpdateBoundary";
 import { Page } from "@/components/Page";
 import { Failed, Loading } from "./components/States";
 import { NotFound } from "@/components/ui/not-found";
@@ -148,10 +149,11 @@ export function App() {
     <OverviewPage />
   );
 
-  // Every screen draws its own <Page>.
+  // Every screen draws its own <Page>. A screen whose code fails to load (a stale chunk after a
+  // deploy) shows a reload message instead of blanking the app.
   return (
     <Shell adminName={adminName} onSignOut={doSignOut}>
-      {body}
+      <UpdateBoundary resetKey={route.path}>{body}</UpdateBoundary>
     </Shell>
   );
 }

@@ -79,6 +79,25 @@ describe.each(["desktop", "mobile"] as const)("ConfirmAction on the %s shell", (
     const confirm = screen.getByRole("button", { name: "Give bonus" }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
     expect(confirm.title).toBe("Pick an amount");
+    // Visible beside the confirm, not only in a tooltip that touch never shows.
+    const why = screen.getByText("Pick an amount");
+    expect(why.className).not.toContain("sr-only");
+    expect(confirm.getAttribute("aria-describedby")).toBe(why.id);
+  });
+
+  it("says in words why a danger confirm is not ready yet", async () => {
+    setup({ danger: true, blocked: "Pick an amount" });
+    await screen.findByRole("dialog");
+    type("a good reason");
+    expect(screen.getByText("Pick an amount")).toBeTruthy();
+  });
+
+  it("shows that a reason is missing, and drops the note once there is one", async () => {
+    setup();
+    await screen.findByRole("dialog");
+    expect(screen.getByText("Add a reason first")).toBeTruthy();
+    type("a good reason");
+    expect(screen.queryByText("Add a reason first")).toBeNull();
   });
 
   it("posts the reason with body and fields, then reports the result", async () => {

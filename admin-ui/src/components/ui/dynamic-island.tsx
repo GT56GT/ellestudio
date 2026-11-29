@@ -69,7 +69,7 @@ export function DynamicIsland({ leading, label, detail, state, defaultState = "c
           type="button"
           onClick={() => expandable && set(open ? "collapsed" : "expanded")}
           aria-expanded={expandable ? open : undefined}
-          className="flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-label outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-label outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
         >
           {leading}
           <span>{label}</span>

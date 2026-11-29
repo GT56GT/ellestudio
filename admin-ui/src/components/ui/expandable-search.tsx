@@ -49,7 +49,7 @@ export function ExpandableSearch({ label, placeholder, value, onChange, onSubmit
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className="h-full min-w-0 flex-1 appearance-none bg-transparent text-base text-fg outline-none placeholder:text-muted"
+          className="h-full min-w-0 flex-1 appearance-none bg-transparent text-base text-fg outline-hidden placeholder:text-muted"
         />
         {value && (
           <button
@@ -59,7 +59,7 @@ export function ExpandableSearch({ label, placeholder, value, onChange, onSubmit
               onChange("");
               ref.current?.focus();
             }}
-            className="grid size-8 shrink-0 place-items-center rounded-full text-muted outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
+            className="grid size-8 shrink-0 place-items-center rounded-full text-muted outline-hidden hover:text-fg focus-visible:ring-2 focus-visible:ring-brand"
           >
             <X aria-hidden className="size-4" />
           </button>
@@ -67,7 +67,7 @@ export function ExpandableSearch({ label, placeholder, value, onChange, onSubmit
       </label>
       <button
         type="submit"
-        className="h-11 shrink-0 rounded-sm bg-action px-4 text-base font-label text-on-action outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        className="h-11 shrink-0 rounded-sm bg-action px-4 text-base font-label text-on-action outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
       >
         {submitLabel}
       </button>

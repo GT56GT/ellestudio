@@ -258,6 +258,11 @@ export function OverviewPage() {
     <Page title={nav.label} lede={nav.lede}>
       {data ? (
         <>
+          {q.isError && (
+            <div className="col-span-12">
+              <Failed message={q.error.message} retry={() => void q.refetch()} />
+            </div>
+          )}
           <Notices bot={data.bot} />
           <Hero data={data} bot={data.bot} />
           <Figures days={data.days} weekActive={data.week_active} />

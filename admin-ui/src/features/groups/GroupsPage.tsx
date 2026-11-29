@@ -52,7 +52,7 @@ function Loading({ phone }: { phone: boolean }) {
 type Open = { kind: "block" | "unblock"; group: GroupRow } | null;
 
 const action =
-  "inline-flex h-11 shrink-0 items-center justify-center rounded-sm border px-3 text-base font-label outline-none focus-visible:ring-2 focus-visible:ring-brand";
+  "inline-flex h-11 shrink-0 items-center justify-center rounded-sm border px-3 text-base font-label outline-hidden focus-visible:ring-2 focus-visible:ring-brand";
 
 export function GroupsPage() {
   const nav = navItem("/groups");
@@ -101,7 +101,7 @@ export function GroupsPage() {
         g.added_by ? (
           <a
             href={`#/users/${g.added_by}`}
-            className={cn("text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand", phone ? "inline-flex min-h-11 items-center" : "inline-flex min-h-6 items-center")}
+            className={cn("text-accent underline-offset-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-brand", phone ? "inline-flex min-h-11 items-center" : "inline-flex min-h-6 items-center")}
           >
             {g.added_by}
           </a>

@@ -30,7 +30,7 @@ function pagesFor(page: number, count: number, siblings: number): (number | "gap
   return out;
 }
 
-const cell = "grid size-11 place-items-center rounded-sm text-base outline-none focus-visible:ring-2 focus-visible:ring-brand";
+const cell = "grid size-11 place-items-center rounded-sm text-base outline-hidden focus-visible:ring-2 focus-visible:ring-brand";
 
 /** Page numbers with a marker that slides to the page you pick (no slide with reduced motion). */
 export function SlidePagination({ pageCount, page, onChange, siblings = 1, className }: SlidePaginationProps) {

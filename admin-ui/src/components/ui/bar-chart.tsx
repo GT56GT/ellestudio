@@ -96,7 +96,7 @@ export function BarChart({ data, series, height = 220, formatValue = defaultForm
           aria-label={`${ariaLabel}. Use the left and right arrow keys to read each bar.`}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
-          className="block touch-pan-y select-none overflow-visible rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="block touch-pan-y select-none overflow-visible rounded-sm outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
         >
           {[0, 1, 2, 3, 4].map((t) => {
             const y = base - (t / 4) * ih;

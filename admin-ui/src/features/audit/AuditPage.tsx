@@ -25,7 +25,7 @@ function meta(e: AuditEntry, phone: boolean): ReactNode {
         key="user"
         href={`#/users/${e.target.slice(5)}`}
         aria-label={`Open user ${e.target.slice(5)}`}
-        className={cn("text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand", phone ? "inline-flex min-h-11 items-center" : "inline-flex min-h-6 items-center")}
+        className={cn("text-accent underline-offset-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-brand", phone ? "inline-flex min-h-11 items-center" : "inline-flex min-h-6 items-center")}
       >
         Open user
       </a>
@@ -101,7 +101,7 @@ export function AuditPage() {
               <button
                 type="button"
                 onClick={() => choose("")}
-                className="inline-flex h-11 items-center rounded-sm px-3 text-base text-accent underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="inline-flex h-11 items-center rounded-sm px-3 text-base text-accent underline outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
               >
                 Show all actions
               </button>
@@ -119,7 +119,7 @@ export function AuditPage() {
                   type="button"
                   disabled={query.isFetchingNextPage}
                   onClick={() => void query.fetchNextPage()}
-                  className="inline-flex h-11 items-center justify-center rounded-sm border border-input px-4 text-base font-label text-fg outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
+                  className="inline-flex h-11 items-center justify-center rounded-sm border border-input px-4 text-base font-label text-fg outline-hidden hover:bg-page focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
                 >
                   {query.isFetchingNextPage ? "Loading…" : "Show older"}
                 </button>

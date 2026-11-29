@@ -84,7 +84,7 @@ export function UsersPage() {
           title={String(u.id)}
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            "break-all text-accent underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand",
+            "break-all text-accent underline-offset-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-brand",
             phone ? "after:absolute after:inset-0 after:rounded-lg focus-visible:ring-0 focus-visible:after:ring-2 focus-visible:after:ring-brand" : "inline-flex min-h-6 items-center",
           )}
         >
@@ -128,7 +128,7 @@ export function UsersPage() {
               setDraft("");
               show({ q: "" });
             }}
-            className="h-11 shrink-0 rounded-sm px-3 text-base text-accent underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="h-11 shrink-0 rounded-sm px-3 text-base text-accent underline outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
           >
             Show everyone
           </button>

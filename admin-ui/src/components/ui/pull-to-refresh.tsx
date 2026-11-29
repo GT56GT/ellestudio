@@ -187,7 +187,7 @@ export function PullToRefresh({ onRefresh, threshold = 68, maxPull = 110, disabl
         {children}
       </motion.div>
 
-      <button type="button" onClick={() => void refresh()} disabled={disabled || status === "refreshing"} className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:h-11 focus:rounded-sm focus:bg-surface focus:px-4 focus:text-sm focus:text-fg focus:outline-none focus:ring-2 focus:ring-brand">
+      <button type="button" onClick={() => void refresh()} disabled={disabled || status === "refreshing"} className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:h-11 focus:rounded-sm focus:bg-surface focus:px-4 focus:text-sm focus:text-fg focus:outline-hidden focus:ring-2 focus:ring-brand">
         Refresh
       </button>
     </div>

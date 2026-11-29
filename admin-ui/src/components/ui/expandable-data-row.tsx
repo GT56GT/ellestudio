@@ -52,7 +52,7 @@ export function ExpandableDataRow<T>({ rows, columns, rowKey, label, stacked, ba
         aria-controls={isOpen ? panelId(row) : undefined}
         aria-label={`${toggleLabel} for ${rowName(row)}`}
         onClick={() => setOpen(isOpen ? null : rowKey(row))}
-        className="inline-flex h-11 shrink-0 items-center gap-1 rounded-sm border border-input px-3 text-base font-label text-fg outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-brand"
+        className="inline-flex h-11 shrink-0 items-center gap-1 rounded-sm border border-input px-3 text-base font-label text-fg outline-hidden hover:bg-page focus-visible:ring-2 focus-visible:ring-brand"
       >
         <ChevronRight
           aria-hidden
