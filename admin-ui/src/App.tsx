@@ -1,41 +1,52 @@
-import { useCallback, useEffect, useState } from "react";
-import { ApiError, get, signInWithTelegramApp, signOut, whenSignedOut } from "./api";
-import type { Me } from "./types";
-import { go, useRoute } from "./router";
-import { Tally } from "./components/Tally";
-import { IconAudit, IconGroups, IconOverview, IconSessions, IconUsers, IconVoices, IconBroadcast, IconSettings, Logo } from "./components/Icons";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { ApiError, get, signInWithTelegramApp, signOut, whenSignedOut } from "@/lib/api";
+import type { Me } from "@/lib/types";
+import { go, replaceHash, useRoute } from "@/app/router";
+import { isTelegram, launchData, loadTelegram } from "@/lib/telegram";
+import { Shell } from "@/app/Shell";
+import { isKnownPath, navItem } from "@/app/nav";
+import { UpdateBoundary } from "@/app/UpdateBoundary";
+import { Page } from "@/components/Page";
 import { Failed, Loading } from "./components/States";
-import { Overview } from "./pages/Overview";
-import { Users } from "./pages/Users";
-import { UserDetail } from "./pages/UserDetail";
-import { Groups } from "./pages/Groups";
-import { Voices } from "./pages/Voices";
-import { Settings } from "./pages/Settings";
-import { Broadcasts } from "./pages/Broadcasts";
-import { Audit } from "./pages/Audit";
-import { Sessions } from "./pages/Sessions";
-import { SignIn } from "./pages/SignIn";
+import { NotFound } from "@/components/ui/not-found";
+import { AuthFrame, SigningIn } from "@/features/auth/AuthFrame";
+import { SignIn } from "@/features/auth/SignIn";
+import { OverviewPage } from "@/features/overview/OverviewPage";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Every screen but Overview loads on demand, so the first paint stays small.
+const UsersPage = lazy(() => import("@/features/users/UsersPage").then((m) => ({ default: m.UsersPage })));
+const UserPage = lazy(() => import("@/features/users/UserPage").then((m) => ({ default: m.UserPage })));
+const GroupsPage = lazy(() => import("@/features/groups/GroupsPage").then((m) => ({ default: m.GroupsPage })));
+const VoicesPage = lazy(() => import("@/features/voices/VoicesPage").then((m) => ({ default: m.VoicesPage })));
+const SettingsPage = lazy(() => import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const AuditPage = lazy(() => import("@/features/audit/AuditPage").then((m) => ({ default: m.AuditPage })));
+const SessionsPage = lazy(() => import("@/features/sessions/SessionsPage").then((m) => ({ default: m.SessionsPage })));
+const AnnouncementsPage = lazy(() => import("@/features/announcements/AnnouncementsPage").then((m) => ({ default: m.AnnouncementsPage })));
+
+// The page frame with its title shows at once while a screen's code arrives.
+function Pending({ title, lede, back }: { title: string; lede?: string; back?: { label: string; to: string } }) {
+  return (
+    <Page title={title} lede={lede} back={back}>
+      <div role="status" aria-busy="true" aria-label="Loading" className="col-span-12 space-y-3">
+        <Skeleton className="h-11 w-full rounded-sm" />
+        <Skeleton className="h-64 w-full rounded-lg" />
+      </div>
+    </Page>
+  );
+}
+
+// Telegram's script reads its version and theme from the hash, so the hash is cleared only after
+// it loads. A script that never loads must not stall sign-in, so the wait is capped.
+const TELEGRAM_WAIT_MS = 4000;
+
+function loadTelegramWithin(ms: number): Promise<unknown> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), ms)));
+  return Promise.race([loadTelegram(), timeout]).finally(() => clearTimeout(timer));
+}
 
 type Auth = { state: "checking" } | { state: "out"; error: string | null } | { state: "in"; me: Me } | { state: "broken"; message: string };
-
-const pages = [
-  { path: "/", label: "Overview", title: "Overview", lede: "How Ellie is doing right now and over the last month.", icon: IconOverview },
-  { path: "/users", label: "Users", title: "Users", lede: "Everyone who has used Ellie, newest activity first.", icon: IconUsers },
-  { path: "/groups", label: "Groups", title: "Groups", lede: "Chats Ellie reads in, busiest today first.", icon: IconGroups },
-  { path: "/voices", label: "Voices", title: "Voices", lede: "Voices and dictionaries people made through Ellie, newest first.", icon: IconVoices },
-  { path: "/broadcasts", label: "Announcements", title: "Announcements", lede: "Send a message to everyone who uses Ellie.", icon: IconBroadcast },
-  { path: "/settings", label: "Settings", title: "Settings", lede: "Change Ellie's limits live, or pause voice work in an emergency.", icon: IconSettings },
-  { path: "/audit", label: "Audit log", title: "Audit log", lede: "Every sign-in and admin action, newest first.", icon: IconAudit },
-  { path: "/sessions", label: "Sessions", title: "Sessions", lede: "Where you're signed in to this panel.", icon: IconSessions },
-];
-
-// telegramLaunch returns the Mini App's signed launch data when the panel
-// was opened from Ellie's /admin button (Telegram puts it in the URL hash).
-function telegramLaunch(): string | null {
-  const hash = window.location.hash.slice(1);
-  if (!hash.includes("tgWebAppData=")) return null;
-  return new URLSearchParams(hash).get("tgWebAppData");
-}
 
 export function App() {
   const route = useRoute();
@@ -49,9 +60,10 @@ export function App() {
     let live = true;
     (async () => {
       try {
-        const launch = telegramLaunch();
+        const launch = launchData();
         if (launch) {
-          window.history.replaceState(null, "", `${window.location.pathname}#/`);
+          await loadTelegramWithin(TELEGRAM_WAIT_MS);
+          replaceHash("/");
           await signInWithTelegramApp(launch);
         }
         const me = await get<Me>("/api/me");
@@ -73,105 +85,75 @@ export function App() {
     };
   }, [signedOut]);
 
-  if (auth.state === "checking") return <div className="signin"><Loading /></div>;
-  if (auth.state === "broken") return <div className="signin"><Failed message={auth.message} retry={() => window.location.reload()} /></div>;
+  if (auth.state === "checking") return <AuthFrame>{isTelegram() ? <SigningIn /> : <Loading />}</AuthFrame>;
+  if (auth.state === "broken") return <AuthFrame><Failed message={auth.message} retry={() => window.location.reload()} /></AuthFrame>;
   if (auth.state === "out") return <SignIn botUsername={botUsername} error={route.params.get("error") ?? auth.error} />;
 
-  const userMatch = route.path.match(/^\/users\/(-?\d+)$/);
-  const section = userMatch ? "/users" : route.path;
-  const page = pages.find((p) => p.path === section) ?? pages[0];
+  const adminName = auth.me.admin.name || `Admin ${auth.me.admin.id}`;
 
   const doSignOut = async () => {
     await signOut().catch(() => {});
     signedOut();
   };
 
-  return (
-    <div className="shell">
-      <aside className="rail">
-        <div className="brand">
-          <Logo />
-          <div>
-            Ellie Studio
-            <small>Admin</small>
-          </div>
-        </div>
-        <nav className="nav" aria-label="Sections">
-          {pages.map((p) => (
-            <a key={p.path} href={`#${p.path}`} aria-current={p.path === section ? "page" : undefined}>
-              <p.icon />
-              <span>{p.label}</span>
-            </a>
-          ))}
-        </nav>
-        <div className="rail-foot">
-          <span>{auth.me.admin.name || `Admin ${auth.me.admin.id}`}</span>
-          <ThemeSwitch />
-          <button className="link-btn" style={{ textAlign: "left" }} onClick={doSignOut}>
-            Sign out
-          </button>
-        </div>
-      </aside>
-      <main className="main">
-        {!userMatch && (
-          <header className="topbar">
-            <div>
-              <h1 className="page-title">{page.title}</h1>
-              <p className="page-lede">{page.lede}</p>
-            </div>
-            <Tally />
-          </header>
-        )}
-        {userMatch ? (
-          <UserDetail id={userMatch[1]} adminIds={auth.me.admin_ids ?? []} />
-        ) : section === "/users" ? (
-          <Users route={route} />
-        ) : section === "/groups" ? (
-          <Groups route={route} />
-        ) : section === "/voices" ? (
-          <Voices route={route} />
-        ) : section === "/broadcasts" ? (
-          <Broadcasts />
-        ) : section === "/settings" ? (
-          <Settings />
-        ) : section === "/audit" ? (
-          <Audit />
-        ) : section === "/sessions" ? (
-          <Sessions onSignedOut={() => (signedOut(), go("/"))} />
-        ) : (
-          <Overview />
-        )}
-      </main>
-    </div>
-  );
-}
+  // An unknown route gets the not-found page in place of a screen.
+  if (!isKnownPath(route.path)) {
+    return (
+      <Shell adminName={adminName} onSignOut={doSignOut}>
+        <NotFound
+          description={`Nothing lives at ${route.path}.`}
+          actionLabel="Back to Overview"
+          onAction={() => go("/")}
+        />
+      </Shell>
+    );
+  }
 
-// ThemeSwitch cycles the colour scheme: the system's, light, dark. The choice
-// is remembered in this browser only.
-function ThemeSwitch() {
-  const read = () => {
-    try {
-      return localStorage.getItem("ellie-theme") ?? "system";
-    } catch {
-      return "system";
-    }
-  };
-  const [theme, setTheme] = useState(read);
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "system") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", theme);
-    try {
-      localStorage.setItem("ellie-theme", theme);
-    } catch {
-      /* private mode: the choice lasts for this visit */
-    }
-  }, [theme]);
-  const next = theme === "system" ? "light" : theme === "light" ? "dark" : "system";
-  const label = { system: "Theme: match system", light: "Theme: light", dark: "Theme: dark" }[theme] ?? "Theme";
+  const userMatch = route.path.match(/^\/users\/(-?\d+)$/);
+  const section = navItem(route.path).path;
+
+  const page = navItem(route.path);
+  const body = userMatch ? (
+    <Suspense fallback={<Pending title={`User ${userMatch[1]}`} back={{ label: "Users", to: "/users" }} />}>
+      <UserPage id={userMatch[1]} adminIds={auth.me.admin_ids ?? []} />
+    </Suspense>
+  ) : section === "/users" ? (
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <UsersPage />
+    </Suspense>
+  ) : section === "/groups" ? (
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <GroupsPage />
+    </Suspense>
+  ) : section === "/voices" ? (
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <VoicesPage />
+    </Suspense>
+  ) : section === "/broadcasts" ? (
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <AnnouncementsPage />
+    </Suspense>
+  ) : section === "/settings" ? (
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <SettingsPage />
+    </Suspense>
+  ) : section === "/audit" ? (
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <AuditPage />
+    </Suspense>
+  ) : section === "/sessions" ? (
+    <Suspense fallback={<Pending title={page.label} lede={page.lede} />}>
+      <SessionsPage onSignedOut={() => (signedOut(), go("/"))} />
+    </Suspense>
+  ) : (
+    <OverviewPage />
+  );
+
+  // Every screen draws its own <Page>. A screen whose code fails to load (a stale chunk after a
+  // deploy) shows a reload message instead of blanking the app.
   return (
-    <button className="link-btn" style={{ textAlign: "left" }} onClick={() => setTheme(next)}>
-      {label}
-    </button>
+    <Shell adminName={adminName} onSignOut={doSignOut}>
+      <UpdateBoundary resetKey={route.path}>{body}</UpdateBoundary>
+    </Shell>
   );
 }

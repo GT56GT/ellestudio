@@ -1,0 +1,46 @@
+/* Shell layout helpers (spec 6.1): content width, and the safe-area insets. Outside Telegram
+   the insets are the device's (env); inside it they are the system inset plus Telegram's own
+   header and bottom bar, which it publishes as --tg-* variables. */
+
+:root {
+  --inset-top: env(safe-area-inset-top, 0px);
+  --inset-right: env(safe-area-inset-right, 0px);
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
+  --inset-left: env(safe-area-inset-left, 0px);
+}
+
+:root[data-tg] {
+  --inset-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --inset-right: calc(var(--tg-safe-area-inset-right, env(safe-area-inset-right, 0px)) + var(--tg-content-safe-area-inset-right, 0px));
+  --inset-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+  --inset-left: calc(var(--tg-safe-area-inset-left, env(safe-area-inset-left, 0px)) + var(--tg-content-safe-area-inset-left, 0px));
+}
+
+@utility max-w-content {
+  max-width: 75rem;
+}
+
+/* Phone shell padding: the insets, plus the 16 px gutter on the sides. */
+@utility pt-inset {
+  padding-top: var(--inset-top);
+}
+@utility px-inset {
+  padding-left: calc(var(--inset-left) + var(--spacing) * 4);
+  padding-right: calc(var(--inset-right) + var(--spacing) * 4);
+}
+/* Clears the bottom inset and the floating dock (64 px tall, 16 px off the edge). */
+@utility pb-dock {
+  padding-bottom: calc(var(--inset-bottom) + var(--spacing) * 24);
+}
+@utility bottom-dock {
+  bottom: calc(var(--inset-bottom) + var(--spacing) * 4);
+}
+@utility left-dock {
+  left: calc(var(--inset-left) + var(--spacing) * 4);
+}
+@utility right-dock {
+  right: calc(var(--inset-right) + var(--spacing) * 4);
+}
+@utility pb-inset {
+  padding-bottom: var(--inset-bottom);
+}

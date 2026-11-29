@@ -1,0 +1,33 @@
+/* Entry stylesheet. Tailwind (with preflight) first, then the design tokens (colour roles,
+   type scale, radius, elevation) and the shell helpers. Feature code styles itself with
+   utilities over the role tokens; there is no other stylesheet. */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./shell.css";
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--color-page);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+  /* A filled action button's focus ring is the brand colour, which in dark mode is also its
+     fill, so the ring merged into the button (1:1). A 2px inner line in the label colour keeps
+     the focus state readable on the fill in both themes. Every ring-2 utility already composes
+     --tw-inset-ring-shadow into its box-shadow. */
+  .bg-action:focus-visible {
+    --tw-inset-ring-shadow: inset 0 0 0 2px var(--color-on-action);
+  }
+}

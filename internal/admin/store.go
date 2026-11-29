@@ -142,7 +142,9 @@ type Store interface {
 	PruneSessions(ctx context.Context, now time.Time) error
 
 	Audit(ctx context.Context, e AuditEntry) error
-	AuditLog(ctx context.Context, before int64, limit int) ([]AuditEntry, error)
+	// AuditLog returns entries newest first, older than id before (0 = from the
+	// newest), limited to one action kind unless action is "".
+	AuditLog(ctx context.Context, before int64, limit int, action string) ([]AuditEntry, error)
 
 	// BotStatus is the latest heartbeat (nil if none) and whether it is recent.
 	BotStatus(ctx context.Context, now time.Time) (*store.Status, bool, error)
@@ -258,9 +260,9 @@ func (p *PGStore) Audit(ctx context.Context, e AuditEntry) error {
 	return nil
 }
 
-func (p *PGStore) AuditLog(ctx context.Context, before int64, limit int) ([]AuditEntry, error) {
+func (p *PGStore) AuditLog(ctx context.Context, before int64, limit int, action string) ([]AuditEntry, error) {
 	rows, err := p.db.Pool().Query(ctx, `SELECT id, at, admin_id, action, target, detail, ip FROM ellie_admin_audit
-		WHERE ($1 = 0 OR id < $1) ORDER BY id DESC LIMIT $2`, before, limit)
+		WHERE ($1 = 0 OR id < $1) AND ($3 = '' OR action = $3) ORDER BY id DESC LIMIT $2`, before, limit, action)
 	if err != nil {
 		return nil, fmt.Errorf("admin: audit log: %w", err)
 	}

@@ -241,7 +241,12 @@ Message text is never shown; the panel only sees the counts Ellie already stores
 3. In @BotFather, send `/setdomain`, choose the bot and enter the panel's domain (for example `ellie-admin.onrender.com`), so the Login Widget works there.
 4. On the bot's service, set `ADMIN_PANEL_URL` to the panel's `https://` address. `/admin` then shows **Open admin panel**.
 
-**Working on the UI locally:** run the panel with `PUBLIC_URL` unset (for example `go run ./cmd/ellie-admin` with a local database), then `cd admin-ui && npm install && npm run dev`, which proxies `/api` to it. `npm run build` writes the UI to `internal/admin/dist`, and `go build -tags embedui ./cmd/ellie-admin` embeds it. Without the tag, the panel serves the API alone.
+**The UI** (`admin-ui/`). React 19 and TypeScript on Vite, styled with Tailwind v4 and EasyUI components (shadcn-style, copied into `src/components/ui/`), server state in TanStack Query, tests in Vitest and Testing Library. It runs as a desktop and phone admin panel, and as a Telegram Mini App with the same code.
+
+- **Design tokens.** Everything draws from `src/styles/tokens.css`: the Saffron palette (saffron, slate and the status ramps, generated from `#EFA21B`) and the role tokens built on it (`bg-page`, `bg-surface`, `text-fg`, `text-muted`, `bg-action`, `border-line`, and so on), plus the type scale, radius and one overlay shadow. Feature code uses the roles only; the contrast of every text pair is at least 4.5:1 in light and dark.
+- **Token checker.** `scripts/check-tokens.mjs` fails on hex colours, arbitrary values (`p-[13px]`) and `style={{` anywhere outside `src/styles/`, `components/ui/` and chart code. CI runs it first (`npm run lint:tokens`), then the tests, then the build.
+- **Inside Telegram.** The theme comes from `themeParams` (with a guard for the iOS case where the two backgrounds arrive swapped) and follows `themeChanged`. The phone shell is the single owner of the BackButton: pages and open sheets push a handler onto a stack and the latest one wins. The MainButton is the page's one primary action (Save on Settings, Send on Announcements). Actions end with a haptic (success, error, and a light tap when a drag-to-confirm completes). Vertical swipes are disabled so pull-to-refresh works instead of closing the app.
+- **Run it.** Run the panel with `PUBLIC_URL` unset (for example `go run ./cmd/ellie-admin` with a local database), then `cd admin-ui && npm install && npm run dev`, which proxies `/api` to it. `npm test` runs Vitest, `npm run lint:tokens` runs the checker, and `npm run build` writes the UI to `internal/admin/dist`. `go build -tags embedui ./cmd/ellie-admin` embeds it; without the tag, the panel serves the API alone.
 
 ## Layout
 
@@ -253,7 +258,7 @@ internal/telegram/    minimal Bot API client (long polling, messages, keyboards,
 internal/bot/         Ellie Studio commands, buttons, per-user settings (file or Postgres)
 internal/store/       persistence: Postgres and file backends, migrations, data types
 internal/admin/       admin panel: Telegram sign-in, sessions, audit log, JSON API
-admin-ui/             admin panel UI (React + TypeScript + Vite), embedded into the panel binary
+admin-ui/             admin panel UI (React 19, Tailwind v4, Vite), embedded into the panel binary
 docs/                 scraped Cartesia API reference
 ```
 

@@ -26,11 +26,13 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"io"
 	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -474,9 +476,18 @@ func (s *Server) groups(w http.ResponseWriter, r *http.Request, _ authCtx) {
 	writeJSON(w, map[string]any{"groups": nonNil(rows), "total": total, "page": number, "page_size": pageSize})
 }
 
+// auditActionRE is what an action key looks like: lower-case words joined by
+// underscores. It is only a shape check; the value reaches SQL as a parameter.
+var auditActionRE = regexp.MustCompile(`^[a-z_]{1,64}$`)
+
 func (s *Server) auditLog(w http.ResponseWriter, r *http.Request, _ authCtx) {
 	before, _ := strconv.ParseInt(r.URL.Query().Get("before"), 10, 64)
-	entries, err := s.store.AuditLog(r.Context(), max(before, 0), pageSize)
+	action := r.URL.Query().Get("action")
+	if action != "" && !auditActionRE.MatchString(action) {
+		writeError(w, http.StatusBadRequest, "That isn't an action kind.")
+		return
+	}
+	entries, err := s.store.AuditLog(r.Context(), max(before, 0), pageSize, action)
 	if err != nil {
 		s.fail(w, "audit log", err)
 		return
@@ -491,6 +502,23 @@ func (s *Server) sessions(w http.ResponseWriter, r *http.Request, a authCtx) {
 		return
 	}
 	writeJSON(w, map[string]any{"sessions": nonNil(list)})
+}
+
+// optionalReason reads the {"reason": "..."} the panel sends with a sign-out. It is not required:
+// no body, or one that isn't JSON, gives "". The text is trimmed and cut to 300 characters, the
+// same limit as every other action's reason.
+func optionalReason(r *http.Request) string {
+	var in struct {
+		Reason string `json:"reason"`
+	}
+	if r.Body == nil || json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in) != nil {
+		return ""
+	}
+	reason := strings.TrimSpace(in.Reason)
+	if rs := []rune(reason); len(rs) > 300 {
+		reason = string(rs[:300])
+	}
+	return reason
 }
 
 func (s *Server) revokeSession(w http.ResponseWriter, r *http.Request, a authCtx) {
@@ -508,7 +536,11 @@ func (s *Server) revokeSession(w http.ResponseWriter, r *http.Request, a authCtx
 		writeError(w, http.StatusNotFound, "That session has already ended.")
 		return
 	}
-	s.audit(r, a.session.AdminID, "session_revoked", id, nil)
+	var detail map[string]string
+	if reason := optionalReason(r); reason != "" {
+		detail = map[string]string{"reason": reason}
+	}
+	s.audit(r, a.session.AdminID, "session_revoked", id, detail)
 	if id == sessionID(a.hash) {
 		s.clearCookie(w)
 	}
@@ -521,13 +553,19 @@ func (s *Server) revokeOthers(w http.ResponseWriter, r *http.Request, a authCtx)
 		s.fail(w, "revoke sessions", err)
 		return
 	}
-	s.audit(r, a.session.AdminID, "sessions_revoked", "others", map[string]int{"count": n})
+	detail := map[string]any{"count": n}
+	if reason := optionalReason(r); reason != "" {
+		detail["reason"] = reason
+	}
+	s.audit(r, a.session.AdminID, "sessions_revoked", "others", detail)
 	writeJSON(w, map[string]any{"revoked": n})
 }
 
 // ---------------------------------------------------------------- UI
 
-// ui serves the built app, falling back to index.html so deep links work.
+// ui serves the built app, falling back to index.html so deep links work. A missing file under
+// assets/ is a 404 instead: after a deploy an open tab asks for chunks the new build doesn't
+// have, and index.html under a hashed asset name would break its import and could be cached.
 func (s *Server) ui() http.Handler {
 	if s.cfg.UI == nil {
 		return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -542,6 +580,11 @@ func (s *Server) ui() http.Handler {
 			return
 		}
 		if _, err := fs.Stat(s.cfg.UI, name); err != nil {
+			if strings.HasPrefix(name, "assets/") {
+				w.Header().Set("Cache-Control", "no-store")
+				http.NotFound(w, r)
+				return
+			}
 			s.serveIndex(w, r)
 			return
 		}
